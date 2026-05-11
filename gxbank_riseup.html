@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>GX RiseUp</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{
+  --lime:#B8F400;--ld:rgba(184,244,0,.17);--ls:rgba(184,244,0,.07);
+  --ink:#06080D;--ink2:#0D1118;--ink3:#141B24;--ink4:#1B2330;
+  --mist:#DCE5F6;--mu:rgba(220,229,246,.36);
+  --sky:#38BDF8;--coral:#F87171;--amber:#FBBF24;--violet:#A78BFA;--mint:#34D399;
+  --bd:rgba(255,255,255,.07);--bdl:rgba(184,244,0,.2);
+  --g:rgba(255,255,255,.03);--g2:rgba(255,255,255,.06);
+  --sh:0 20px 60px rgba(0,0,0,.55);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:#020409;}
+body{font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;line-height:1.5;color:var(--mist);display:flex;align-items:center;justify-content:center;}
+
+/* PHONE */
+#ph{width:min(430px,100vw);height:min(920px,100vh);background:var(--ink);display:flex;flex-direction:column;position:relative;overflow:hidden;}
+@media(min-width:440px){#ph{border-radius:46px;border:1px solid rgba(255,255,255,.08);box-shadow:0 40px 100px rgba(0,0,0,.7);}}
+
+/* STATUS */
+#sb{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:13px 22px 4px;}
+.sbt{font-family:'Bebas Neue';font-size:17px;letter-spacing:.08em;}
+.sbr{display:flex;gap:5px;align-items:center;}
+
+/* VIEWS */
+#vs{flex:1;position:relative;overflow:hidden;}
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:none;flex-direction:column;background:var(--ink);}
+.view.show{display:flex;}
+.view::-webkit-scrollbar{display:none;}
+.view.sl{animation:sl .28s cubic-bezier(.4,0,.2,1) forwards;}
+.view.sr{animation:sr .28s cubic-bezier(.4,0,.2,1) forwards;}
+.view.fi{animation:fi .3s ease forwards;}
+@keyframes sl{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes sr{from{transform:translateX(-28%)}to{transform:translateX(0)}}
+@keyframes fi{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+
+/* NAV */
+#bn{flex-shrink:0;display:flex;align-items:center;background:rgba(13,17,24,.97);backdrop-filter:blur(24px);border-top:1px solid var(--bd);padding:6px 0 10px;display:none;}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;border:none;background:none;cursor:pointer;color:var(--mu);transition:color .2s;position:relative;}
+.nb.on{color:var(--lime);}
+.nb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.nl{font-size:9.5px;font-weight:600;letter-spacing:.03em;}
+.nd{position:absolute;top:3px;right:calc(50% - 13px);width:7px;height:7px;background:var(--coral);border-radius:50%;border:1.5px solid var(--ink2);display:none;}
+.nd.on{display:block;}
+
+/* SHARED */
+.card{background:var(--ink3);border:1px solid var(--bd);border-radius:20px;padding:16px;}
+.sl2{font-size:10.5px;font-weight:700;opacity:.3;text-transform:uppercase;letter-spacing:.14em;padding:14px 20px 7px;}
+.dv{height:1px;background:var(--bd);margin:6px 0;}
+.inp{width:100%;background:var(--ink4);border:1.5px solid var(--bd);border-radius:14px;padding:13px 16px;color:var(--mist);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s;}
+.inp:focus{border-color:rgba(184,244,0,.35);}
+.inp::placeholder{color:var(--mu);}
+.btn-p{width:100%;padding:15px;border-radius:16px;background:var(--lime);color:var(--ink);font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:800;border:none;cursor:pointer;transition:opacity .15s,transform .1s;letter-spacing:.01em;}
+.btn-p:active{opacity:.85;transform:scale(.98);}
+.btn-g{width:100%;padding:13px;border-radius:16px;background:transparent;color:var(--mist);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;border:1.5px solid var(--bd);cursor:pointer;transition:all .15s;}
+.pill{display:inline-flex;align-items:center;font-size:10px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:999px;}
+.pl{background:var(--ld);color:var(--lime);border:1px solid rgba(184,244,0,.25);}
+.pa{background:rgba(251,191,36,.12);color:var(--amber);border:1px solid rgba(251,191,36,.22);}
+.ps{background:rgba(56,189,248,.1);color:var(--sky);border:1px solid rgba(56,189,248,.2);}
+.pc{background:rgba(248,113,113,.1);color:var(--coral);border:1px solid rgba(248,113,113,.2);}
+
+/* TOAST */
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-16px);z-index:999;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.33,1,.68,1);width:calc(min(430px,100vw) - 32px);}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#ti{background:var(--ink3);border:1px solid var(--bdl);border-radius:16px;padding:11px 16px;display:flex;align-items:center;gap:10px;box-shadow:var(--sh);backdrop-filter:blur(20px);}
+#tico{font-size:19px;}#ttxt{font-size:12.5px;font-weight:500;line-height:1.4;}
+
+/* SHEET */
+#sbg{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:400;opacity:0;pointer-events:none;transition:opacity .25s;}
+#sbg.open{opacity:1;pointer-events:all;}
+#sh{position:absolute;bottom:0;left:0;right:0;background:var(--ink2);border-radius:28px 28px 0 0;border:1px solid var(--bd);border-bottom:none;transform:translateY(100%);transition:transform .32s cubic-bezier(.32,0,.67,0);max-height:94%;overflow-y:auto;padding:0 0 36px;}
+#sbg.open #sh{transform:translateY(0);transition:transform .32s cubic-bezier(.33,1,.68,1);}
+.shh{width:36px;height:4px;border-radius:4px;background:rgba(255,255,255,.13);margin:12px auto 18px;}
+.shtit{font-family:'Bebas Neue';font-size:22px;letter-spacing:.08em;padding:0 20px 14px;border-bottom:1px solid var(--bd);}
+.shb{padding:18px 20px;}
+
+/* CONFIRM DIALOG */
+#cdlg{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:500;display:none;align-items:flex-end;justify-content:center;}
+#cdlg.open{display:flex;}
+#cbox{background:var(--ink2);border:1px solid var(--bd);border-radius:24px 24px 0 0;padding:24px 20px 36px;width:100%;max-width:430px;animation:fi .25s ease;}
+#cbox-title{font-weight:800;font-size:16px;margin-bottom:6px;}
+#cbox-desc{font-size:13px;opacity:.5;line-height:1.6;margin-bottom:20px;}
+.cbox-btns{display:flex;gap:10px;}
+.cbox-btn{flex:1;padding:13px;border-radius:14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;border:none;cursor:pointer;}
+.cbox-cancel{background:var(--g2);color:var(--mist);border:1px solid var(--bd);}
+.cbox-ok{background:var(--lime);color:var(--ink);}
+.cbox-danger{background:rgba(248,113,113,.15);color:var(--coral);border:1px solid rgba(248,113,113,.2);}
+
+/* SPLASH */
+#v-splash{align-items:center;justify-content:center;}
+.spl-dot{width:12px;height:12px;background:var(--lime);border-radius:50%;animation:pulse 1.8s infinite;margin-right:6px;}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.6);opacity:.5}}
+
+/* LOGIN */
+#v-login{overflow-y:auto;}
+.ltop{padding:28px 0 22px;text-align:center;}
+.llogo{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,rgba(184,244,0,.2),rgba(184,244,0,.05));border:1px solid var(--bdl);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 14px;}
+.ltit{font-family:'Bebas Neue';font-size:28px;letter-spacing:.08em;margin-bottom:4px;}
+.lsub{font-size:13px;opacity:.38;}
+.lform{display:flex;flex-direction:column;gap:11px;margin-bottom:14px;}
+.iw{position:relative;}
+.iw .inp{padding-right:44px;}
+.ieye{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--mu);cursor:pointer;font-size:16px;}
+.ldiv{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:11px;opacity:.28;}
+.ldiv::before,.ldiv::after{content:'';flex:1;height:1px;background:var(--bd);}
+.lsw{text-align:center;font-size:13px;opacity:.45;margin-top:14px;cursor:pointer;}
+.lsw span{color:var(--lime);font-weight:700;opacity:1;}
+.lerr{font-size:12px;color:var(--coral);text-align:center;padding:8px;border-radius:10px;background:rgba(248,113,113,.08);display:none;}
+.biobtn{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:14px;background:var(--g2);border:1px solid var(--bd);cursor:pointer;font-size:13px;font-weight:600;opacity:.7;transition:opacity .2s;}
+.biobtn:hover{opacity:1;}
+.forgot{text-align:right;font-size:12px;color:var(--lime);opacity:.7;cursor:pointer;margin-top:-4px;}
+
+/* ONBOARDING */
+#v-onboard{overflow-y:auto;}
+.obs{display:none;flex-direction:column;align-items:center;padding:0 24px;}
+.obs.active{display:flex;}
+.obe{font-size:56px;margin:20px 0 18px;}
+.obt{font-family:'Bebas Neue';font-size:28px;letter-spacing:.06em;text-align:center;margin-bottom:8px;}
+.obd{font-size:13px;opacity:.42;text-align:center;line-height:1.65;max-width:300px;margin-bottom:26px;}
+.obds{display:flex;gap:6px;margin-bottom:24px;}
+.obdd{width:7px;height:7px;border-radius:999px;background:var(--bd);transition:all .3s;}
+.obdd.on{width:20px;background:var(--lime);}
+.obrow{display:flex;gap:10px;width:100%;}
+.obchip{flex:1;padding:10px 6px;border-radius:14px;text-align:center;background:var(--g);border:1.5px solid var(--bd);cursor:pointer;transition:all .15s;font-size:12px;font-weight:600;}
+.obchip:active{transform:scale(.95);}
+.obchip.sel{border-color:var(--lime);background:var(--ld);color:var(--lime);}
+
+/* HOME */
+.hhdr{padding:14px 20px 0;display:flex;align-items:center;justify-content:space-between;}
+.hgreet{font-size:12.5px;opacity:.36;margin-bottom:2px;}
+.hname{font-family:'Bebas Neue';font-size:26px;letter-spacing:.07em;}
+.hav{width:38px;height:38px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--lime),var(--sky));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;}
+
+/* Balance hero */
+.balhero{margin:12px 16px 0;background:linear-gradient(140deg,#0b1f07 0%,#122e0c 55%,#0b1f07 100%);border:1px solid var(--bdl);border-radius:22px;padding:18px 20px;position:relative;overflow:hidden;cursor:pointer;}
+.balhero::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;background:radial-gradient(circle,rgba(184,244,0,.14),transparent 68%);pointer-events:none;}
+.bhlbl{font-size:10.5px;opacity:.36;text-transform:uppercase;letter-spacing:.13em;margin-bottom:6px;}
+.bhamt{font-family:'Bebas Neue';font-size:52px;letter-spacing:.02em;line-height:1;color:var(--lime);word-break:break-all;}
+.bhsub{font-size:11.5px;opacity:.5;margin-top:6px;display:flex;align-items:center;gap:6px;}
+.bhstats{display:flex;gap:0;margin-top:0;}
+.bhst{flex:1;padding-right:12px;border-right:1px solid rgba(255,255,255,.07);}
+.bhst:last-child{border-right:none;padding-right:0;padding-left:12px;}
+.bhsv{font-size:15px;font-weight:800;margin-top:2px;}
+.bhsl{font-size:9.5px;opacity:.33;text-transform:uppercase;letter-spacing:.09em;}
+
+/* Streak pill */
+.strk{display:flex;align-items:center;gap:8px;margin:10px 16px 0;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.18);border-radius:999px;padding:7px 14px;cursor:pointer;width:fit-content;}
+.strk .sf{font-size:15px;}
+.strk .st{font-size:12px;font-weight:700;color:var(--amber);}
+.strk .sx{font-size:11px;color:var(--lime);opacity:.7;margin-left:2px;}
+
+/* Auto-save row */
+.autosave-row{display:flex;align-items:center;gap:10px;margin:8px 16px 0;padding:10px 14px;background:var(--ls);border:1px solid var(--bdl);border-radius:14px;cursor:pointer;}
+.ar-ico{font-size:18px;}
+.ar-info{flex:1;}
+.ar-title{font-size:12px;font-weight:700;color:var(--lime);margin-bottom:1px;}
+.ar-sub{font-size:10.5px;opacity:.4;}
+.tog{width:38px;height:22px;border-radius:11px;position:relative;cursor:pointer;border:none;flex-shrink:0;transition:background .25s;}
+.tog.on{background:var(--lime);}
+.tog.off{background:var(--bd);}
+.tog::after{content:'';position:absolute;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .22s cubic-bezier(.4,0,.2,1);}
+.tog.on::after{left:19px;}
+.tog.off::after{left:3px;}
+
+/* Alert banners */
+#az{margin:0 16px;}
+.ab{margin-top:8px;padding:9px 13px;border-radius:13px;display:flex;align-items:flex-start;gap:8px;}
+.ab.warn{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.18);}
+.ab.info{background:rgba(56,189,248,.05);border:1px solid rgba(56,189,248,.14);}
+.ab.good{background:var(--ls);border:1px solid rgba(184,244,0,.14);}
+.ab .ai{font-size:15px;flex-shrink:0;}
+.ab .at{font-size:11.5px;line-height:1.5;opacity:.75;}
+
+/* Budget rows */
+.br{display:flex;align-items:center;gap:11px;padding:9px 16px;cursor:pointer;transition:background .15s;}
+.br:active{background:var(--g2);}
+.cico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.bii{flex:1;}
+.bin{font-size:13px;font-weight:600;margin-bottom:3px;}
+.bibb{height:4px;background:var(--bd);border-radius:4px;overflow:hidden;}
+.bib{height:100%;border-radius:4px;transition:width .7s cubic-bezier(.4,0,.2,1);}
+.bir{text-align:right;flex-shrink:0;}
+.bis{font-size:13px;font-weight:700;}
+.bio{font-size:10px;opacity:.3;margin-top:1px;}
+
+/* Txn rows */
+.txnr{display:flex;align-items:center;gap:11px;padding:9px 16px;cursor:pointer;transition:background .15s;position:relative;}
+.txnr:active{background:var(--g2);}
+.tico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.ti{flex:1;}
+.tn{font-size:13px;font-weight:600;margin-bottom:1.5px;}
+.tm{font-size:11px;opacity:.3;}
+.tr{text-align:right;}
+.ta{font-size:13.5px;font-weight:700;}
+.tru{font-size:10px;color:var(--lime);margin-top:1px;}
+.tdel{width:0;height:38px;background:rgba(248,113,113,.12);border:none;color:var(--coral);font-size:11px;font-weight:700;cursor:pointer;overflow:hidden;border-radius:8px;transition:width .2s;white-space:nowrap;}
+.txnr:hover .tdel,.txnr:focus-within .tdel{width:58px;}
+
+/* FAB */
+.fabw{position:sticky;bottom:10px;display:flex;justify-content:flex-end;padding:0 20px;margin-top:auto;}
+.fab{width:52px;height:52px;border-radius:50%;background:var(--lime);color:var(--ink);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;box-shadow:0 4px 20px rgba(184,244,0,.42);transition:transform .12s,box-shadow .12s;}
+.fab:active{transform:scale(.91);}
+
+/* WEEKLY CHART */
+.wchart{margin:0 16px;background:var(--ink3);border:1px solid var(--bd);border-radius:18px;padding:14px;}
+.wc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.wc-title{font-size:12px;font-weight:700;opacity:.4;text-transform:uppercase;letter-spacing:.1em;}
+.wc-total{font-size:13px;font-weight:700;color:var(--lime);}
+.bars{display:flex;align-items:flex-end;gap:6px;height:72px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar-fill{width:100%;border-radius:5px 5px 0 0;min-height:3px;transition:height .7s cubic-bezier(.4,0,.2,1);cursor:pointer;position:relative;}
+.bar-lbl{font-size:9.5px;opacity:.3;letter-spacing:.03em;}
+.bar-amt{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none;}
+.bar-fill:hover .bar-amt,.bar-fill.today .bar-amt{opacity:1;}
+
+/* ADD EXPENSE SHEET */
+.aarea{text-align:center;margin-bottom:22px;}
+.albl{font-size:10.5px;opacity:.3;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px;}
+.arow{display:flex;align-items:center;justify-content:center;gap:4px;}
+.apfx{font-family:'Bebas Neue';font-size:22px;opacity:.33;letter-spacing:.08em;}
+.ainp{font-family:'Bebas Neue';font-size:52px;letter-spacing:.03em;color:var(--lime);background:none;border:none;outline:none;width:200px;text-align:center;caret-color:var(--lime);}
+.ainp::placeholder{color:rgba(184,244,0,.2);}
+.ruhin{font-size:11px;color:var(--lime);min-height:15px;margin-top:5px;opacity:.8;}
+.clbl{font-size:10.5px;opacity:.28;text-transform:uppercase;letter-spacing:.12em;margin-bottom:9px;}
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;}
+.cchip{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px;border-radius:14px;background:var(--g);border:1.5px solid transparent;cursor:pointer;transition:all .15s;}
+.cchip:active{transform:scale(.94);}
+.cchip.sel{border-color:var(--lime);background:var(--ld);}
+.cco{font-size:21px;}
+.ccl{font-size:9.5px;font-weight:600;opacity:.42;letter-spacing:.02em;}
+.cchip.sel .ccl{opacity:1;color:var(--lime);}
+.drow{display:flex;gap:7px;margin-bottom:18px;}
+.dchip{padding:7px 13px;border-radius:10px;background:var(--g);border:1.5px solid transparent;font-size:11.5px;font-weight:600;cursor:pointer;transition:all .14s;}
+.dchip.sel{border-color:var(--lime);color:var(--lime);background:var(--ld);}
+
+/* AI COACH */
+#v-coach{flex-direction:column;}
+.cohdr{padding:14px 18px 10px;display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.coav{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,rgba(56,189,248,.22),rgba(56,189,248,.06));border:1px solid rgba(56,189,248,.24);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.conm{font-weight:800;font-size:15px;}
+.cost{font-size:11px;color:var(--sky);display:flex;align-items:center;gap:4px;margin-top:1px;}
+.livd{width:6px;height:6px;background:var(--sky);border-radius:50%;animation:pulse 1.5s infinite;}
+.cscroll{display:flex;gap:7px;padding:0 16px 10px;overflow-x:auto;flex-shrink:0;}
+.cscroll::-webkit-scrollbar{display:none;}
+.qchip{flex-shrink:0;padding:7px 13px;border-radius:11px;background:var(--ink3);border:1px solid var(--bd);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .14s;}
+.qchip:active{transform:scale(.95);}
+.qchip.sky{border-color:rgba(56,189,248,.2);color:var(--sky);}
+.qchip.lime{border-color:rgba(184,244,0,.2);color:var(--lime);}
+.qchip.amb{border-color:rgba(251,191,36,.2);color:var(--amber);}
+.chatm{flex:1;overflow-y:auto;padding:6px 16px;display:flex;flex-direction:column;gap:9px;}
+.chatm::-webkit-scrollbar{display:none;}
+.msg{max-width:83%;display:flex;flex-direction:column;gap:3px;}
+.msg.ai{align-self:flex-start;}
+.msg.u{align-self:flex-end;}
+.mb{padding:10px 14px;border-radius:18px;font-size:13px;line-height:1.55;}
+.msg.ai .mb{background:var(--ink3);border:1px solid var(--bd);border-bottom-left-radius:4px;}
+.msg.u .mb{background:var(--lime);color:var(--ink);font-weight:600;border-bottom-right-radius:4px;}
+.mt{font-size:10px;opacity:.25;}
+.msg.u .mt{text-align:right;}
+.typing-b{display:flex;gap:4px;padding:11px 14px;background:var(--ink3);border:1px solid var(--bd);border-radius:18px;border-bottom-left-radius:4px;width:54px;}
+.td{width:6px;height:6px;border-radius:50%;background:var(--sky);opacity:.4;animation:blink 1.2s infinite;}
+.td:nth-child(2){animation-delay:.2s;}.td:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
+.suggw{padding:8px 12px 10px;display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;}
+.sgpill{padding:6px 12px;border-radius:999px;background:var(--g2);border:1px solid var(--bd);font-size:11.5px;font-weight:600;cursor:pointer;transition:border-color .14s;}
+.sgpill:active{border-color:rgba(56,189,248,.3);color:var(--sky);}
+.chfoot{padding:9px 12px 12px;display:flex;gap:8px;background:var(--ink2);border-top:1px solid var(--bd);flex-shrink:0;}
+.chinp{flex:1;background:var(--ink3);border:1px solid var(--bd);border-radius:22px;padding:10px 16px;color:var(--mist);font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;outline:none;transition:border-color .2s;}
+.chinp:focus{border-color:rgba(56,189,248,.3);}
+.chinp::placeholder{opacity:.26;}
+.sndbtn{width:40px;height:40px;border-radius:50%;flex-shrink:0;background:var(--sky);color:var(--ink);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:opacity .15s;}
+.sndbtn:active{opacity:.8;}
+
+/* SAVINGS */
+.sscard{flex:1;background:var(--ink3);border:1px solid var(--bd);border-radius:15px;padding:11px 12px;}
+.ssv{font-family:'Bebas Neue';font-size:22px;letter-spacing:.05em;margin-bottom:2px;}
+.ssl{font-size:9.5px;opacity:.28;text-transform:uppercase;letter-spacing:.1em;}
+.potc{margin:8px 16px 0;background:var(--ink3);border:1px solid var(--bd);border-radius:20px;padding:14px 16px;cursor:pointer;transition:border-color .2s,transform .12s;}
+.potc:active{transform:scale(.98);}
+.pottop{display:flex;align-items:center;gap:10px;margin-bottom:11px;}
+.potico{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.potinf{flex:1;}
+.potnm{font-size:14px;font-weight:700;margin-bottom:2px;}
+.potdue{font-size:11px;opacity:.28;}
+.potamt{text-align:right;}
+.potcur{font-family:'Bebas Neue';font-size:20px;letter-spacing:.04em;}
+.pottgt{font-size:10px;opacity:.28;}
+.potbb{height:5.5px;background:var(--bd);border-radius:5px;overflow:hidden;margin-bottom:6px;}
+.potb{height:100%;border-radius:5px;transition:width 1s cubic-bezier(.4,0,.2,1);}
+.potft{display:flex;justify-content:space-between;align-items:center;}
+.potpct{font-size:11px;font-weight:700;}
+.pottag{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:4px;background:var(--ld);color:var(--lime);border:1px solid rgba(184,244,0,.16);}
+.addpot{margin:8px 16px 20px;border:1.5px dashed var(--bd);border-radius:20px;padding:16px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:all .15s;}
+.addpot:active{background:var(--g2);}
+
+/* SETTINGS / LIMITS SCREEN */
+#v-settings{overflow-y:auto;}
+.srow{display:flex;align-items:center;gap:12px;padding:12px 20px;cursor:pointer;transition:background .15s;border-radius:0;}
+.srow:active{background:var(--g2);}
+.srico{font-size:20px;width:24px;text-align:center;flex-shrink:0;}
+.srnm{font-size:14px;font-weight:600;flex:1;}
+.srsub{font-size:11px;opacity:.35;margin-top:1px;}
+.srarr{opacity:.25;font-size:14px;}
+.srtog{flex-shrink:0;}
+
+/* BUDGET LIMITS SCREEN */
+#v-limits{overflow-y:auto;}
+.lim-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--bd);}
+.lim-ico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.lim-info{flex:1;}
+.lim-name{font-size:13px;font-weight:600;margin-bottom:3px;}
+.lim-prog{height:3px;background:var(--bd);border-radius:3px;overflow:hidden;}
+.lim-fill{height:100%;border-radius:3px;transition:width .5s ease;}
+.lim-right{display:flex;align-items:center;gap:6px;}
+.lim-val{font-family:'Bebas Neue';font-size:18px;letter-spacing:.04em;cursor:pointer;color:var(--lime);min-width:60px;text-align:right;}
+.lim-edit{width:28px;height:28px;border-radius:8px;background:var(--g2);border:1px solid var(--bd);color:var(--mu);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+/* SQUAD */
+.chcard{margin:0 16px 10px;background:var(--ink3);border:1px solid var(--bd);border-radius:20px;padding:14px 16px;}
+.chtop{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:7px;}
+.chtit{font-size:14px;font-weight:700;margin-bottom:3px;}
+.chdesc{font-size:12px;opacity:.4;line-height:1.5;}
+.chpr{display:flex;justify-content:space-between;margin:9px 0 5px;}
+.chpl{font-size:11px;opacity:.36;}
+.chpv{font-size:11px;font-weight:700;color:var(--lime);}
+.chbar{height:5.5px;background:var(--bd);border-radius:5px;overflow:hidden;margin-bottom:9px;}
+.chfill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--lime),#8fff00);}
+.chavs{display:flex;align-items:center;margin-bottom:9px;}
+.chav{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-left:-6px;border:1.5px solid var(--ink3);}
+.chav:first-child{margin-left:0;}
+.chbtns{display:flex;gap:8px;}
+.chbtn{flex:1;padding:9px;border-radius:11px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;border:none;cursor:pointer;transition:opacity .13s,transform .1s;}
+.chbtn:active{transform:scale(.97);}
+.chbtn.ol{background:var(--g2);color:var(--mist);border:1px solid var(--bd);}
+.chbtn.pr{background:var(--lime);color:var(--ink);}
+.lbcard{margin:2px 16px 16px;background:var(--ink3);border:1px solid var(--bd);border-radius:20px;padding:14px 16px;}
+.lbrow{display:flex;align-items:center;gap:9px;padding:7px 5px;border-radius:11px;cursor:pointer;transition:background .14s;}
+.lbrow:active{background:var(--g2);}
+.lbrow.me{background:var(--ls);border:1px solid rgba(184,244,0,.1);border-radius:11px;}
+.lbrnk{font-family:'Bebas Neue';font-size:17px;width:18px;text-align:center;opacity:.26;}
+.lbrnk.g{opacity:1;color:var(--amber);}
+.lbav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.lbnm{flex:1;font-size:13px;font-weight:600;}
+.lbsb{font-size:10px;opacity:.28;}
+.lbsv{font-size:13px;font-weight:700;color:var(--lime);}
+
+/* REWARDS */
+.rwhero{margin:14px 16px 0;background:linear-gradient(140deg,#0b1a06,#162c0a);border:1px solid var(--bdl);border-radius:22px;padding:18px;text-align:center;position:relative;overflow:hidden;}
+.rwhero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(184,244,0,.1),transparent);pointer-events:none;}
+.rhico{font-size:38px;margin-bottom:7px;}
+.rhlv{font-family:'Bebas Neue';font-size:26px;letter-spacing:.1em;color:var(--lime);}
+.rhxp{font-size:11.5px;opacity:.4;margin:3px 0 14px;}
+.xpbg{height:7px;background:var(--bd);border-radius:7px;overflow:hidden;margin-bottom:5px;}
+.xpfill{height:100%;background:linear-gradient(90deg,var(--lime),#8fff00);border-radius:7px;position:relative;overflow:hidden;transition:width 1s ease;}
+.xpfill::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:shimmer 2s infinite;}
+@keyframes shimmer{0%{left:-100%}100%{left:200%}}
+.xpsub{display:flex;justify-content:space-between;font-size:10px;opacity:.28;}
+.lvnodes{display:flex;justify-content:space-between;padding:12px 16px 0;position:relative;}
+.lvnodes::before{content:'';position:absolute;top:26px;left:36px;right:36px;height:2px;background:var(--bd);}
+.ln{display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;z-index:1;}
+.lc{width:26px;height:26px;border-radius:50%;background:var(--ink);border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;transition:all .25s;}
+.ln.done .lc{background:rgba(184,244,0,.18);border-color:rgba(184,244,0,.45);}
+.ln.active .lc{background:var(--lime);border-color:var(--lime);box-shadow:0 0 14px rgba(184,244,0,.4);}
+.ll{font-size:9px;opacity:.32;letter-spacing:.03em;}
+.ln.active .ll{opacity:1;color:var(--lime);font-weight:700;}
+.rwitem{display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;transition:background .14s;}
+.rwitem:active{background:var(--g2);}
+.rwitem.locked{opacity:.4;}
+.riico{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.riinf{flex:1;}
+.rinm{font-size:13px;font-weight:700;margin-bottom:2px;}
+.rids{font-size:11px;opacity:.36;line-height:1.4;}
+.rist{font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;flex-shrink:0;}
+.rison{background:var(--ld);color:var(--lime);}
+.risoff{background:var(--g2);color:var(--mu);}
+.xpacts{display:flex;gap:8px;padding:10px 16px 20px;}
+.xpa{flex:1;background:var(--ink3);border:1px solid var(--bd);border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer;transition:border-color .15s;}
+.xpa:active{border-color:var(--bdl);}
+.xpaico{font-size:20px;margin-bottom:4px;}
+.xpanm{font-size:11px;font-weight:700;margin-bottom:2px;}
+.xpaxp{font-size:10.5px;color:var(--lime);font-weight:700;}
+
+/* PROFILE */
+.profhdr{padding:18px 20px;display:flex;align-items:center;gap:14px;}
+.profav{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--lime),var(--sky));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px;color:var(--ink);flex-shrink:0;}
+.profnm{font-family:'Bebas Neue';font-size:22px;letter-spacing:.07em;}
+.proftg{font-size:12px;opacity:.36;margin-top:2px;}
+.profsrow{display:flex;align-items:center;gap:12px;padding:13px 20px;cursor:pointer;transition:background .14s;}
+.profsrow:active{background:var(--g2);}
+.profrico{font-size:20px;width:24px;text-align:center;flex-shrink:0;}
+.profrnm{font-size:14px;font-weight:600;flex:1;}
+.profarr{opacity:.26;font-size:14px;}
+.lout{margin:16px 20px;padding:13px;border-radius:14px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.18);color:var(--coral);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;width:calc(100% - 40px);cursor:pointer;transition:opacity .14s;}
+.lout:active{opacity:.7;}
+
+/* Monthly summary card */
+.mscard{margin:8px 16px 0;background:var(--ink3);border:1px solid var(--bd);border-radius:18px;padding:14px 16px;}
+.ms-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--bd);}
+.ms-row:last-child{border-bottom:none;}
+.ms-label{font-size:12px;opacity:.45;display:flex;align-items:center;gap:6px;}
+.ms-val{font-size:13px;font-weight:700;}
+
+/* AI DEALS */
+.deals-section{flex-shrink:0;border-top:1px solid var(--bd);padding:12px 16px 4px;}
+.deals-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.deals-title{display:flex;align-items:center;gap:7px;}
+.deals-title-txt{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--amber);}
+.deals-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(251,191,36,.15);color:var(--amber);border:1px solid rgba(251,191,36,.25);}
+.deals-refresh{background:none;border:none;color:var(--mu);font-size:18px;cursor:pointer;padding:0;line-height:1;transition:transform .3s;}
+.deals-refresh:active{transform:rotate(180deg);}
+.deals-scroll{display:flex;gap:9px;overflow-x:auto;padding-bottom:10px;}
+.deals-scroll::-webkit-scrollbar{display:none;}
+.deal-card{flex-shrink:0;width:148px;background:var(--ink3);border:1px solid var(--bd);border-radius:16px;padding:12px;cursor:pointer;transition:border-color .15s,transform .12s;position:relative;overflow:hidden;}
+.deal-card:active{transform:scale(.96);}
+.deal-card::before{content:'';position:absolute;top:-30px;right:-30px;width:90px;height:90px;border-radius:50%;pointer-events:none;}
+.deal-card.food::before{background:radial-gradient(circle,rgba(248,113,113,.12),transparent 65%);}
+.deal-card.coffee::before{background:radial-gradient(circle,rgba(251,191,36,.12),transparent 65%);}
+.deal-card.transport::before{background:radial-gradient(circle,rgba(56,189,248,.12),transparent 65%);}
+.deal-card.shopping::before{background:radial-gradient(circle,rgba(167,139,250,.12),transparent 65%);}
+.deal-card.groceries::before{background:radial-gradient(circle,rgba(167,139,250,.12),transparent 65%);}
+.deal-card.entertainment::before{background:radial-gradient(circle,rgba(251,191,36,.12),transparent 65%);}
+.deal-card.health::before{background:radial-gradient(circle,rgba(52,211,153,.12),transparent 65%);}
+.deal-ico{font-size:22px;margin-bottom:6px;}
+.deal-merchant{font-size:11.5px;font-weight:800;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.deal-desc{font-size:10.5px;opacity:.42;line-height:1.4;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.deal-save{font-size:12px;font-weight:800;color:var(--lime);}
+.deal-exp{font-size:9.5px;opacity:.28;margin-top:2px;}
+.deal-tag{position:absolute;top:8px;right:8px;font-size:8.5px;font-weight:700;padding:2px 6px;border-radius:4px;}
+.deal-tag.hot{background:rgba(248,113,113,.18);color:var(--coral);border:1px solid rgba(248,113,113,.22);}
+.deal-tag.new{background:var(--ld);color:var(--lime);border:1px solid rgba(184,244,0,.22);}
+.deal-tag.exc{background:rgba(167,139,250,.15);color:var(--violet);border:1px solid rgba(167,139,250,.22);}
+.deals-empty{text-align:center;padding:16px;opacity:.3;font-size:12px;}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"><div id="ti"><span id="tico">✅</span><span id="ttxt"></span></div></div>
+
+<!-- CONFIRM DIALOG -->
+<div id="cdlg" onclick="if(event.target===this)closeDlg()">
+  <div id="cbox">
+    <div id="cbox-title"></div>
+    <div id="cbox-desc"></div>
+    <div class="cbox-btns">
+      <button class="cbox-btn cbox-cancel" onclick="closeDlg()">Cancel</button>
+      <button class="cbox-btn cbox-ok" id="cbox-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EXPENSE SHEET -->
+<div id="sbg" onclick="maybeCls(event)">
+  <div id="sh">
+    <div class="shh"></div>
+    <div class="shtit">Log Expense</div>
+    <div class="shb">
+      <div class="aarea">
+        <div class="albl">Amount Spent (RM)</div>
+        <div class="arow">
+          <span class="apfx">RM</span>
+          <input class="ainp" id="amt" type="number" inputmode="decimal" placeholder="0.00" min="0" step="0.01" oninput="previewRU()">
+        </div>
+        <div class="ruhin" id="ruhin"></div>
+      </div>
+      <div class="clbl">Category</div>
+      <div class="cgrid" id="cgrid">
+        <div class="cchip sel" data-cat="food" onclick="selCat(this)"><div class="cco">🍔</div><div class="ccl">Food</div></div>
+        <div class="cchip" data-cat="transport" onclick="selCat(this)"><div class="cco">🚇</div><div class="ccl">Transport</div></div>
+        <div class="cchip" data-cat="shopping" onclick="selCat(this)"><div class="cco">🛍️</div><div class="ccl">Shopping</div></div>
+        <div class="cchip" data-cat="entertainment" onclick="selCat(this)"><div class="cco">🎬</div><div class="ccl">Fun</div></div>
+        <div class="cchip" data-cat="health" onclick="selCat(this)"><div class="cco">💊</div><div class="ccl">Health</div></div>
+        <div class="cchip" data-cat="coffee" onclick="selCat(this)"><div class="cco">☕</div><div class="ccl">Café</div></div>
+        <div class="cchip" data-cat="groceries" onclick="selCat(this)"><div class="cco">🛒</div><div class="ccl">Grocery</div></div>
+        <div class="cchip" data-cat="other" onclick="selCat(this)"><div class="cco">💳</div><div class="ccl">Other</div></div>
+      </div>
+      <div class="clbl">Description (optional)</div>
+      <input class="inp" id="desc" placeholder="e.g. GrabFood – McDonald's" style="margin-bottom:14px;" autocomplete="off">
+      <div class="clbl">Date</div>
+      <div class="drow">
+        <div class="dchip sel" data-d="Today" onclick="selDate(this)">Today</div>
+        <div class="dchip" data-d="Yesterday" onclick="selDate(this)">Yesterday</div>
+        <div class="dchip" data-d="Other" onclick="selDate(this)">Other date</div>
+      </div>
+      <input type="date" id="datepick" class="inp" style="display:none;margin-bottom:14px;">
+      <button class="btn-p" onclick="submitTxn()">Add Transaction ＋</button>
+    </div>
+  </div>
+</div>
+
+<!-- PHONE -->
+<div id="ph">
+  <div id="sb">
+    <span class="sbt" id="clock">9:41</span>
+    <div class="sbr" style="font-size:11px;font-weight:600;opacity:.65;">
+      <svg width="14" height="11" viewBox="0 0 15 11" fill="currentColor"><rect x="0" y="4" width="3" height="7" rx="1"/><rect x="4" y="2.5" width="3" height="8.5" rx="1"/><rect x="8" y="1" width="3" height="10" rx="1"/><rect x="12" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="15" height="11" viewBox="0 0 16 12" fill="none"><path d="M8 3C10.2 3 12.1 3.9 13.5 5.3L15 3.8C13.2 2.1 10.7 1 8 1C5.3 1 2.8 2.1 1 3.8L2.5 5.3C3.9 3.9 5.8 3 8 3Z" fill="currentColor"/><path d="M8 6C9.4 6 10.7 6.6 11.6 7.5L13.1 6C11.8 4.8 10 4 8 4C6 4 4.2 4.8 2.9 6L4.4 7.5C5.3 6.6 6.6 6 8 6Z" fill="currentColor"/><circle cx="8" cy="10" r="1.5" fill="currentColor"/></svg>
+      100%
+    </div>
+  </div>
+
+  <div id="vs">
+    <!-- SPLASH -->
+    <div class="view show" id="v-splash" style="align-items:center;justify-content:center;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <span class="spl-dot"></span>
+        <span style="font-family:'Bebas Neue';font-size:36px;letter-spacing:.12em;">GX RISEUP</span>
+      </div>
+      <p style="font-size:12px;opacity:.3;letter-spacing:.06em;">Financial Resilience · For Malaysian Youth</p>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="view" id="v-login" style="overflow-y:auto;">
+      <div class="ltop">
+        <div class="llogo">🚀</div>
+        <div class="ltit">Welcome Back</div>
+        <div class="lsub">Sign in to your GX RiseUp account</div>
+      </div>
+      <div style="display:flex;gap:0;margin:0 24px 18px;background:var(--ink3);border-radius:14px;padding:4px;">
+        <button id="ml" onclick="setMode('login')" style="flex:1;padding:9px;border-radius:11px;background:var(--lime);color:var(--ink);border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;transition:all .2s;">Log In</button>
+        <button id="ms" onclick="setMode('signup')" style="flex:1;padding:9px;border-radius:11px;background:transparent;color:var(--mu);border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;transition:all .2s;">Sign Up</button>
+      </div>
+      <div class="lform" id="lform" style="padding:0 24px;">
+        <div id="sxtra" style="display:none;flex-direction:column;gap:10px;">
+          <div style="display:flex;gap:10px;">
+            <input class="inp" id="fn" placeholder="First name" style="flex:1;" autocomplete="given-name">
+            <input class="inp" id="ln" placeholder="Last name" style="flex:1;" autocomplete="family-name">
+          </div>
+        </div>
+        <input class="inp" id="email" type="email" placeholder="Email address" autocomplete="email" inputmode="email">
+        <div class="iw">
+          <input class="inp" id="pw" type="password" placeholder="Password" autocomplete="current-password">
+          <button class="ieye" onclick="togglePw()">👁</button>
+        </div>
+        <div id="cwrap" style="display:none;">
+          <input class="inp" id="cpw" type="password" placeholder="Confirm password" autocomplete="new-password">
+        </div>
+        <div class="forgot" id="fgtlnk" onclick="showToast('📧','Password reset link sent! Check your inbox.')">Forgot password?</div>
+        <div class="lerr" id="lerr"></div>
+        <button class="btn-p" id="authbtn" onclick="doAuth()">Log In</button>
+        <div class="ldiv" id="ordiv">or continue with</div>
+        <div class="biobtn" onclick="doBio()"><span>🔐</span><span>Biometric / Face ID</span></div>
+      </div>
+      <!-- Demo accounts -->
+      <div style="margin:16px 24px 0;padding:12px;background:var(--ink3);border-radius:14px;border:1px solid var(--bd);">
+        <div style="font-size:10px;opacity:.36;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px;">Quick Demo</div>
+        <div onclick="quickL('aisha@gx.my','aisha123')" style="display:flex;align-items:center;gap:8px;padding:7px 0;cursor:pointer;border-bottom:1px solid var(--bd);">
+          <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--lime),var(--sky));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--ink);">A</div>
+          <div><div style="font-size:13px;font-weight:600;">Aisha Razif</div><div style="font-size:11px;opacity:.35;">aisha@gx.my · Grove level</div></div>
+          <span style="color:var(--lime);font-size:12px;margin-left:auto;">→</span>
+        </div>
+        <div onclick="quickL('razif@gx.my','razif123')" style="display:flex;align-items:center;gap:8px;padding:7px 0;cursor:pointer;">
+          <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--amber),#e09000);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--ink);">R</div>
+          <div><div style="font-size:13px;font-weight:600;">Razif Hamdan</div><div style="font-size:11px;opacity:.35;">razif@gx.my · Forest level</div></div>
+          <span style="color:var(--lime);font-size:12px;margin-left:auto;">→</span>
+        </div>
+      </div>
+      <div style="height:28px;"></div>
+    </div>
+
+    <!-- ONBOARDING -->
+    <div class="view" id="v-onboard" style="overflow-y:auto;">
+      <div style="padding:18px 20px;display:flex;justify-content:space-between;align-items:center;">
+        <div class="obds"><div class="obdd on" id="od0"></div><div class="obdd" id="od1"></div><div class="obdd" id="od2"></div><div class="obdd" id="od3"></div></div>
+        <span onclick="skipOb()" style="font-size:12px;opacity:.3;cursor:pointer;">Skip</span>
+      </div>
+      <div class="obs active" id="ob0" style="padding:0 24px;align-items:center;">
+        <div class="obe">🚀</div><div class="obt">Hi, <span id="obnm">there</span>!</div>
+        <div class="obd">Let's set up your profile in under 2 minutes and personalise your AI coach.</div>
+        <button class="btn-p" onclick="nextOb(1)" style="width:100%;">Let's Go →</button>
+      </div>
+      <div class="obs" id="ob1" style="padding:0 24px;align-items:center;">
+        <div class="obe">💰</div><div class="obt">Monthly Income</div>
+        <div class="obd">What's your approximate monthly income?</div>
+        <div style="width:100%;display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
+          <div class="obrow">
+            <div class="obchip" data-val="student" onclick="selOb(this,'income')">🎓 Student<br><small style="opacity:.45;">< RM 500</small></div>
+            <div class="obchip" data-val="1500" onclick="selOb(this,'income')">💼 Fresh Grad<br><small style="opacity:.45;">RM 1.5K–3K</small></div>
+          </div>
+          <div class="obrow">
+            <div class="obchip" data-val="3000" onclick="selOb(this,'income')">📈 Junior Pro<br><small style="opacity:.45;">RM 3K–5K</small></div>
+            <div class="obchip" data-val="5000" onclick="selOb(this,'income')">🏆 Mid-Career<br><small style="opacity:.45;">> RM 5K</small></div>
+          </div>
+        </div>
+        <button class="btn-p" onclick="nextOb(2)" style="width:100%;">Continue →</button>
+        <button class="btn-g" onclick="nextOb(0)" style="width:100%;margin-top:8px;">← Back</button>
+      </div>
+      <div class="obs" id="ob2" style="padding:0 24px;align-items:center;">
+        <div class="obe">🎯</div><div class="obt">Primary Goal</div>
+        <div class="obd">What's your #1 financial goal right now?</div>
+        <div style="width:100%;display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
+          <div class="obrow">
+            <div class="obchip" data-val="emergency" onclick="selOb(this,'goal')">🆘 Emergency Fund</div>
+            <div class="obchip" data-val="travel" onclick="selOb(this,'goal')">✈️ Travel Fund</div>
+          </div>
+          <div class="obrow">
+            <div class="obchip" data-val="gadget" onclick="selOb(this,'goal')">💻 Buy a Gadget</div>
+            <div class="obchip" data-val="house" onclick="selOb(this,'goal')">🏠 House DP</div>
+          </div>
+          <div class="obrow">
+            <div class="obchip" data-val="debt" onclick="selOb(this,'goal')">💳 Pay Off Debt</div>
+            <div class="obchip" data-val="invest" onclick="selOb(this,'goal')">📈 Invest</div>
+          </div>
+        </div>
+        <button class="btn-p" onclick="nextOb(3)" style="width:100%;">Continue →</button>
+        <button class="btn-g" onclick="nextOb(1)" style="width:100%;margin-top:8px;">← Back</button>
+      </div>
+      <div class="obs" id="ob3" style="padding:0 24px;align-items:center;">
+        <div class="obe">⚡</div><div class="obt">Auto-Save Setup</div>
+        <div class="obd">How much should we auto-save from your salary each month?</div>
+        <div style="width:100%;display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
+          <div class="obrow">
+            <div class="obchip sel" data-val="100" onclick="selOb(this,'autosave')">RM 100<br><small style="opacity:.45;">Conservative</small></div>
+            <div class="obchip" data-val="200" onclick="selOb(this,'autosave')">RM 200<br><small style="opacity:.45;">Recommended</small></div>
+          </div>
+          <div class="obrow">
+            <div class="obchip" data-val="500" onclick="selOb(this,'autosave')">RM 500<br><small style="opacity:.45;">Aggressive</small></div>
+            <div class="obchip" data-val="custom" onclick="selOb(this,'autosave')">✏️ Custom<br><small style="opacity:.45;">Set my own</small></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--ls);border:1px solid var(--bdl);border-radius:12px;">
+            <input type="checkbox" id="ruob" checked style="accent-color:var(--lime);width:16px;height:16px;cursor:pointer;">
+            <label for="ruob" style="font-size:13px;opacity:.75;cursor:pointer;flex:1;">Enable Auto-Save Sen ⚡<br><span style="font-size:10.5px;opacity:.5;">Automatically save the sen (cents) from every payment</span></label>
+          </div>
+        </div>
+        <button class="btn-p" onclick="finishOb()">All Done — Let's Go! 🎉</button>
+        <button class="btn-g" onclick="nextOb(2)" style="width:100%;margin-top:8px;">← Back</button>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <div class="view" id="v-home">
+      <div class="hhdr">
+        <div>
+          <div class="hgreet" id="hgreet">Good morning,</div>
+          <div class="hname" id="hname">AISHA</div>
+        </div>
+        <div class="hav" id="hav" onclick="goView('profile')">AR</div>
+      </div>
+
+      <!-- Balance -->
+      <div class="balhero">
+        <div class="bhlbl">GX Savings Balance</div>
+        <div class="bhamt" id="balamt">RM 3,240.80</div>
+        <div class="bhsub">
+          <span id="rutotal" style="color:var(--lime);">⚡ RM 89.30</span>
+          <span style="opacity:.5;">sen auto-saved</span>
+        </div>
+        <div style="height:1px;background:rgba(255,255,255,.06);margin:12px 0;"></div>
+        <div class="bhstats">
+          <div class="bhst">
+            <div class="bhsl">Saved</div>
+            <div class="bhsv" style="color:var(--lime)" id="hsaved">RM 480</div>
+          </div>
+          <div class="bhst">
+            <div class="bhsl">Spent</div>
+            <div class="bhsv" style="color:var(--coral)" id="hspent">RM 1,850</div>
+          </div>
+          <div class="bhst" style="border:none;">
+            <div class="bhsl">Budget Left</div>
+            <div class="bhsv" style="color:var(--amber)" id="hleft">RM 650</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Streak -->
+      <div class="strk" onclick="goView('rewards')">
+        <span class="sf">🔥</span>
+        <span class="st" id="strkTxt">14-day streak!</span>
+        <span class="sx" id="strkXp">· 2,340 XP · 🌳 Grove</span>
+      </div>
+
+      <!-- Auto-save toggle row -->
+      <div class="autosave-row" onclick="toggleAutoSave()">
+        <span class="ar-ico">⚡</span>
+        <div class="ar-info">
+          <div class="ar-title">Auto-Save Sen</div>
+          <div class="ar-sub" id="ar-sub">Auto-saving the sen from every purchase</div>
+        </div>
+        <button class="tog on" id="ru-tog" onclick="event.stopPropagation();toggleAutoSave()"></button>
+      </div>
+
+      <!-- Alert zone -->
+      <div id="az"></div>
+
+      <!-- Weekly chart -->
+      <div class="wchart" style="margin-top:10px;">
+        <div class="wc-head">
+          <span class="wc-title">This Week</span>
+          <span class="wc-total" id="wc-total">RM 0.00 spent</span>
+        </div>
+        <div class="bars" id="week-bars"></div>
+      </div>
+
+      <div class="sl2" style="display:flex;justify-content:space-between;padding-right:16px;">
+        <span>Budget by Category</span>
+        <span style="font-size:10px;color:var(--lime);cursor:pointer;" onclick="goView('limits')">Edit Limits →</span>
+      </div>
+      <div id="budgetlist"></div>
+
+      <div class="sl2" style="display:flex;justify-content:space-between;padding-right:16px;">
+        <span>Recent Transactions</span>
+        <span style="font-size:10px;color:var(--lime);cursor:pointer;" onclick="showToast('📋','Showing all '+S.txns.length+' transactions')">See all</span>
+      </div>
+      <div id="txnlist"></div>
+      <div style="height:16px;"></div>
+      <div class="fabw"><button class="fab" onclick="openSheet()">＋</button></div>
+      <div style="height:10px;"></div>
+    </div>
+
+    <!-- AI COACH -->
+    <div class="view" id="v-coach" style="flex-direction:column;">
+      <div class="cohdr">
+        <div class="coav">🤖</div>
+        <div>
+          <div class="conm">GX Coach · Aria</div>
+          <div class="cost"><span class="livd"></span> Analysing your finances</div>
+        </div>
+      </div>
+      <div class="cscroll">
+        <div class="qchip sky" onclick="sendAI('Analyse my spending')">📊 Spending</div>
+        <div class="qchip" onclick="sendAI('Am I overspending?')">⚠️ Over budget?</div>
+        <div class="qchip lime" onclick="sendAI('How to save faster?')">💡 Save faster</div>
+        <div class="qchip amb" onclick="sendAI('Tips for Malaysian fresh graduates')">🎓 Grad tips</div>
+        <div class="qchip" onclick="sendAI('How do round-ups work?')">⚡ Auto-save</div>
+        <div class="qchip" onclick="sendAI('How close am I to Forest level?')">🏆 Level up</div>
+        <div class="qchip" style="border-color:rgba(251,191,36,.25);color:var(--amber);" onclick="sendAI('Find me the best deals')">🏷️ Best deals</div>
+      </div>
+      <div class="chatm" id="chatm">
+        <div class="msg ai">
+          <div class="mb">Hey! 👋 I'm Aria, your AI finance coach. I can see your transactions and spending patterns in real time.<br><br>What would you like to work on today?</div>
+          <div class="mt">Now</div>
+        </div>
+      </div>
+      <div class="suggw" id="suggw"></div>
+
+      <!-- AI DEALS -->
+      <div class="deals-section" id="deals-section">
+        <div class="deals-hdr">
+          <div class="deals-title">
+            <span style="font-size:16px;">🏷️</span>
+            <span class="deals-title-txt">AI Deal Finder</span>
+            <span class="deals-badge">LIVE</span>
+          </div>
+          <button class="deals-refresh" onclick="refreshDeals()" title="Refresh deals">↻</button>
+        </div>
+        <div class="deals-scroll" id="deals-scroll"></div>
+      </div>
+
+      <div class="chfoot">
+        <input class="chinp" id="ci" placeholder="Ask me anything about your money..." onkeydown="if(event.key==='Enter')doSend()">
+        <button class="sndbtn" onclick="doSend()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- SAVINGS -->
+    <div class="view" id="v-savings">
+      <div style="padding:14px 20px 0;font-family:'Bebas Neue';font-size:26px;letter-spacing:.08em;">Goal Pots</div>
+      <div style="display:flex;gap:9px;margin:10px 16px 0;">
+        <div class="sscard"><div class="ssv" style="color:var(--lime)" id="sstotal">RM 20,880</div><div class="ssl">Total Saved</div></div>
+        <div class="sscard"><div class="ssv" style="color:var(--amber)" id="ssru">RM 89</div><div class="ssl">Round-Ups</div></div>
+        <div class="sscard"><div class="ssv" style="color:var(--sky)" id="sspot">5</div><div class="ssl">Pots</div></div>
+      </div>
+      <div id="potslist"></div>
+      <div class="addpot" onclick="showToast('🎯','Create a goal pot — name it, set a target, and AI sets the savings timeline!')">
+        <span style="font-size:20px;opacity:.22;">+</span>
+        <span style="font-size:13px;font-weight:600;opacity:.28;">Create New Goal Pot</span>
+      </div>
+    </div>
+
+    <!-- SQUAD -->
+    <div class="view" id="v-squad">
+      <div style="padding:14px 20px 10px;font-family:'Bebas Neue';font-size:26px;letter-spacing:.08em;">Squad</div>
+      <div class="chcard">
+        <div class="chtop"><div><div class="chtit">🌴 Raya Saver Challenge</div><div class="chdesc">Squad goal: RM 3,000. You're in 2nd place!</div></div><div class="pill pl" style="margin-left:8px;flex-shrink:0;">ACTIVE</div></div>
+        <div class="chavs">
+          <div class="chav" style="background:linear-gradient(135deg,var(--lime),#7fff00);color:var(--ink)">A</div>
+          <div class="chav" style="background:linear-gradient(135deg,var(--amber),#c87000);color:var(--ink)">R</div>
+          <div class="chav" style="background:linear-gradient(135deg,var(--sky),#0096c7);color:var(--ink)">Z</div>
+          <div class="chav" style="background:linear-gradient(135deg,var(--coral),#c0392b);color:#fff">F</div>
+          <span style="font-size:10.5px;opacity:.28;margin-left:7px;">+2 more</span>
+        </div>
+        <div class="chpr"><span class="chpl">Squad progress</span><span class="chpv">RM 2,140 / RM 3,000</span></div>
+        <div class="chbar"><div class="chfill" style="width:71%"></div></div>
+        <div class="chbtns">
+          <button class="chbtn ol" onclick="showToast('🎉','Encouragement sent!')">Cheer 🎉</button>
+          <button class="chbtn pr" onclick="showToast('⚡','RM 50 boosted! +75 XP 🎉')">Boost +RM 50</button>
+        </div>
+      </div>
+      <div class="chcard">
+        <div class="chtop"><div><div class="chtit">☕ No-Spend Coffee Week</div><div class="chdesc">Day 3 of 7 — you're in the top 15%!</div></div><div class="pill pa" style="margin-left:8px;flex-shrink:0;">DAY 3</div></div>
+        <div class="chpr"><span class="chpl">Your savings</span><span class="chpv">RM 66 saved</span></div>
+        <div class="chbar"><div class="chfill" style="width:43%"></div></div>
+        <div class="chbtns">
+          <button class="chbtn ol" onclick="showToast('📊','Avg save: RM 22/day. Top 15% globally!')">Stats</button>
+          <button class="chbtn pr" onclick="showToast('✅','Day 3 logged! +25 XP. 4 days left!')">Log Day ✓</button>
+        </div>
+      </div>
+      <div class="chcard" style="opacity:.7">
+        <div class="chtop"><div><div class="chtit">🚀 30-Day Round-Up Race</div><div class="chdesc">Starts June 1st. Top round-up earner wins 500 XP!</div></div><div class="pill ps" style="margin-left:8px;flex-shrink:0;">JOIN</div></div>
+        <div class="chbtns">
+          <button class="chbtn ol" onclick="showToast('👀','Most round-ups in 30 days wins 500 XP bonus!')">Details</button>
+          <button class="chbtn pr" onclick="showToast('🚀','Joined! Starts June 1st. Invite friends!')">Join</button>
+        </div>
+      </div>
+      <div class="lbcard">
+        <div class="sl2" style="padding:0 0 9px;">🏆 Raya Leaderboard</div>
+        <div class="lbrow"><div class="lbrnk g">1</div><div class="lbav" style="background:linear-gradient(135deg,var(--amber),#c87000);color:var(--ink)">R</div><div><div class="lbnm">Razif H.</div><div class="lbsb">🔥 21 days</div></div><div class="lbsv">RM 490</div></div>
+        <div class="lbrow me"><div class="lbrnk g" style="color:var(--lime)">2</div><div class="lbav" style="background:linear-gradient(135deg,var(--lime),#7fff00);color:var(--ink)">A</div><div><div class="lbnm" id="lbme">Aisha (you)</div><div class="lbsb">🔥 14 days</div></div><div class="lbsv">RM 420</div></div>
+        <div class="lbrow"><div class="lbrnk">3</div><div class="lbav" style="background:linear-gradient(135deg,var(--sky),#0096c7);color:var(--ink)">Z</div><div><div class="lbnm">Zara M.</div><div class="lbsb">🔥 9 days</div></div><div class="lbsv">RM 380</div></div>
+        <div class="lbrow"><div class="lbrnk">4</div><div class="lbav" style="background:rgba(167,139,250,.2);color:var(--violet)">F</div><div><div class="lbnm">Farid A.</div><div class="lbsb">5 days</div></div><div class="lbsv">RM 310</div></div>
+      </div>
+      <div style="height:16px;"></div>
+    </div>
+
+    <!-- REWARDS -->
+    <div class="view" id="v-rewards">
+      <div style="padding:14px 20px 0;font-family:'Bebas Neue';font-size:26px;letter-spacing:.08em;">Rewards</div>
+      <div class="rwhero">
+        <div class="rhico" id="rhico">🌳</div>
+        <div class="rhlv" id="rhlv">GROVE LEVEL</div>
+        <div class="rhxp" id="rhxp">2,340 XP · 2,660 to Forest</div>
+        <div class="xpbg"><div class="xpfill" id="xpbar" style="width:47%"></div></div>
+        <div class="xpsub"><span>0</span><span>Forest: 5,000 XP</span></div>
+      </div>
+      <div class="lvnodes">
+        <div class="ln done"><div class="lc">🌱</div><div class="ll">Seedling</div></div>
+        <div class="ln done"><div class="lc">🌿</div><div class="ll">Sprout</div></div>
+        <div class="ln active"><div class="lc">🌳</div><div class="ll">Grove</div></div>
+        <div class="ln"><div class="lc">🌲</div><div class="ll">Forest</div></div>
+        <div class="ln"><div class="lc">🏔️</div><div class="ll">Summit</div></div>
+      </div>
+      <div class="sl2" style="margin-top:6px;">Unlocked Rewards</div>
+      <div class="rwitem" onclick="showToast('📈','+0.5% p.a. bonus interest active!')"><div class="riico" style="background:rgba(184,244,0,.1)">📈</div><div class="riinf"><div class="rinm">+0.5% Bonus Interest</div><div class="rids">Extra interest on GX Savings · Grove reward</div></div><div class="rist rison">Active</div></div>
+      <div class="rwitem" onclick="showToast('🎬','2× TGV vouchers — from 14-day streak! Worth RM 34')"><div class="riico" style="background:rgba(251,191,36,.1)">🎬</div><div class="riinf"><div class="rinm">TGV Movie Vouchers ×2</div><div class="rids">Earned from 14-day streak · Worth RM 34</div></div><div class="rist rison">Claim</div></div>
+      <div class="rwitem" onclick="showToast('💸','1.5× cashback on dining & transport!')"><div class="riico" style="background:rgba(56,189,248,.1)">💸</div><div class="riinf"><div class="rinm">1.5× GX Cashback</div><div class="rids">Dining & transport categories</div></div><div class="rist rison">Active</div></div>
+      <div class="dv" style="margin:4px 16px;"></div>
+      <div class="sl2">Locked — Forest Level</div>
+      <div class="rwitem locked" onclick="showToast('🔒','Reach Forest (5,000 XP) to unlock!')"><div class="riico" style="background:var(--g2)">💳</div><div class="riinf"><div class="rinm">2× Cashback — All Categories</div><div class="rids">Forest level · Need 2,660 more XP</div></div><div class="rist risoff">🔒</div></div>
+      <div class="rwitem locked" onclick="showToast('🔒','Concert pre-sale access at Forest!')"><div class="riico" style="background:var(--g2)">🎟️</div><div class="riinf"><div class="rinm">Concert Pre-Sale Access</div><div class="rids">Priority tickets to sold-out events</div></div><div class="rist risoff">🔒</div></div>
+      <div class="sl2">Earn XP Today</div>
+      <div class="xpacts">
+        <div class="xpa" onclick="addXP(50,'💰','Daily save +50 XP!')"><div class="xpaico">💰</div><div class="xpanm">Daily Save</div><div class="xpaxp">+50 XP</div></div>
+        <div class="xpa" onclick="goView('coach');addXP(25,'🤖','Coach chat +25 XP!')"><div class="xpaico">🤖</div><div class="xpanm">Coach Chat</div><div class="xpaxp">+25 XP</div></div>
+        <div class="xpa" onclick="goView('squad');addXP(75,'👥','Squad boost +75 XP!')"><div class="xpaico">👥</div><div class="xpanm">Squad</div><div class="xpaxp">+75 XP</div></div>
+      </div>
+      <div style="height:8px;"></div>
+    </div>
+
+    <!-- BUDGET LIMITS -->
+    <div class="view" id="v-limits" style="overflow-y:auto;">
+      <div style="padding:14px 20px 0;display:flex;align-items:center;gap:12px;">
+        <button onclick="goBack()" style="background:none;border:none;color:var(--mu);font-size:20px;cursor:pointer;padding:0;">←</button>
+        <div style="font-family:'Bebas Neue';font-size:22px;letter-spacing:.08em;">Spending Limits</div>
+      </div>
+      <div style="font-size:12.5px;opacity:.4;padding:8px 20px 14px;line-height:1.6;">Set monthly limits per category. You'll get a warning when you hit 80% and an alert when you exceed the limit.</div>
+      <div id="limlist"></div>
+      <!-- Monthly summary -->
+      <div class="sl2" style="margin-top:4px;">Monthly Summary</div>
+      <div class="mscard" id="mssummary"></div>
+      <div style="height:24px;"></div>
+    </div>
+
+    <!-- SETTINGS / PROFILE -->
+    <div class="view" id="v-profile" style="overflow-y:auto;">
+      <div style="padding:14px 20px 0;display:flex;align-items:center;gap:12px;">
+        <button onclick="goBack()" style="background:none;border:none;color:var(--mu);font-size:20px;cursor:pointer;padding:0;">←</button>
+        <div style="font-family:'Bebas Neue';font-size:22px;letter-spacing:.08em;">Profile</div>
+      </div>
+      <div class="profhdr">
+        <div class="profav" id="profav">AR</div>
+        <div>
+          <div class="profnm" id="profnm">AISHA RAZIF</div>
+          <div class="proftg" id="proftg">aisha@gx.my · 🌳 Grove</div>
+        </div>
+      </div>
+      <div class="dv"></div>
+
+      <!-- Auto-save setting -->
+      <div style="margin:0 16px 12px;padding:14px;background:var(--ls);border:1px solid var(--bdl);border-radius:16px;">
+        <div style="font-size:11px;font-weight:700;color:var(--lime);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;">⚡ Auto-Save Settings</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <div style="font-size:13px;font-weight:600;">Auto-Save Sen</div>
+            <div style="font-size:11px;opacity:.4;">Save the sen from every payment</div>
+          </div>
+          <button class="tog on" id="ru-tog2" onclick="toggleAutoSave()"></button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <div style="font-size:13px;font-weight:600;">Salary Auto-Transfer</div>
+            <div style="font-size:11px;opacity:.4;" id="salary-sub">RM 200 on payday</div>
+          </div>
+          <button onclick="editSalaryTransfer()" style="background:var(--ld);border:1px solid var(--bdl);color:var(--lime);font-size:12px;font-weight:700;padding:5px 12px;border-radius:8px;cursor:pointer;font-family:inherit;">Edit</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:13px;font-weight:600;">Low-Spend Day Bonus</div>
+            <div style="font-size:11px;opacity:.4;">Save RM 5 on days you spend under RM 20</div>
+          </div>
+          <button class="tog on" id="lsd-tog" onclick="showToast('✅','Low-spend day bonus toggled!')"></button>
+        </div>
+      </div>
+
+      <div class="profsrow" onclick="goView('limits')"><span class="profrico">📊</span><div><div class="profrnm">Spending Limits</div><div style="font-size:11px;opacity:.34;">Edit per-category budget caps</div></div><span class="profarr">›</span></div>
+      <div class="profsrow" onclick="showToast('🔔','Notification settings coming soon!')"><span class="profrico">🔔</span><div><div class="profrnm">Notifications</div><div style="font-size:11px;opacity:.34;">Alerts, nudges, streak reminders</div></div><span class="profarr">›</span></div>
+      <div class="profsrow" onclick="showToast('🔐','Security settings coming soon!')"><span class="profrico">🔐</span><div><div class="profrnm">Security & Privacy</div><div style="font-size:11px;opacity:.34;">PIN, Face ID, data settings</div></div><span class="profarr">›</span></div>
+      <div class="profsrow" onclick="showToast('💳','Linked: GX Savings, GX Card')"><span class="profrico">💳</span><div><div class="profrnm">Linked GX Accounts</div><div style="font-size:11px;opacity:.34;">GX Savings · GX Card</div></div><span class="profarr">›</span></div>
+      <div class="profsrow" onclick="showToast('🤝','Referral link: gxbank.my/rise/AISHA2026')"><span class="profrico">🤝</span><div><div class="profrnm">Refer Friends</div><div style="font-size:11px;opacity:.34;">+100 XP for you and your friend</div></div><span class="profarr">›</span></div>
+      <div class="dv"></div>
+      <button class="lout" onclick="doLogout()">Log Out</button>
+    </div>
+
+  </div><!-- /vs -->
+
+  <!-- Bottom nav -->
+  <nav id="bn">
+    <button class="nb on" id="nb-home" onclick="goView('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="nl">Home</span>
+    </button>
+    <button class="nb" id="nb-coach" onclick="goView('coach')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span class="nl">AI Coach</span>
+      <div class="nd on" id="cdot"></div>
+    </button>
+    <button class="nb" id="nb-savings" onclick="goView('savings')">
+      <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span class="nl">Savings</span>
+    </button>
+    <button class="nb" id="nb-squad" onclick="goView('squad')">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      <span class="nl">Squad</span>
+    </button>
+    <button class="nb" id="nb-rewards" onclick="goView('rewards')">
+      <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      <span class="nl">Rewards</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+/* ═══════════════════════
+   CONSTANTS
+═══════════════════════ */
+const ACCS = {
+  'aisha@gx.my':{pw:'aisha123',name:'Aisha Razif',ini:'AR',balance:3240.80,saved:480,spent:1850,ru:89.30,xp:2340,streak:14,level:'🌳 Grove',salaryAmt:200,
+    txns:[
+      {id:1,cat:'food',      desc:"GrabFood – McDonald's", amt:24.90,date:'Today',    ru:0.90},
+      {id:2,cat:'transport', desc:'MRT – Masjid Jamek',    amt:3.20, date:'Today',    ru:0.20},
+      {id:3,cat:'coffee',    desc:'Starbucks KLCC',         amt:22.00,date:'Yesterday',ru:0.00},
+      {id:4,cat:'shopping',  desc:'Shopee – Accessories',   amt:45.00,date:'Yesterday',ru:0.00},
+      {id:5,cat:'food',      desc:'Warung Pak Ali',         amt:8.50, date:'2 days ago',ru:0.50},
+    ],
+    weekSpend:[0,24.90+3.20,22.00+45.00+8.50,18.50,35.20,0,0], // Mon-Sun (today=Wed idx2)
+  },
+  'razif@gx.my':{pw:'razif123',name:'Razif Hamdan',ini:'RH',balance:5120.40,saved:820,spent:1440,ru:124.60,xp:5800,streak:21,level:'🌲 Forest',salaryAmt:500,
+    txns:[
+      {id:1,cat:'food',       desc:'Nasi Lemak Seri Wangi',amt:7.50, date:'Today',    ru:0.50},
+      {id:2,cat:'transport',  desc:'Grab – KLCC to Bangsar',amt:18.00,date:'Today',   ru:0.00},
+      {id:3,cat:'groceries',  desc:'Jaya Grocer PJ',         amt:87.30,date:'Yesterday',ru:0.30},
+    ],
+    weekSpend:[45.60,0,25.50,18.00+87.30+7.50,0,0,0],
+  },
+};
+
+const CATS = {
+  food:          {label:'Food & Dining', emoji:'🍔',color:'#F87171',bg:'rgba(248,113,113,.12)'},
+  transport:     {label:'Transport',     emoji:'🚇',color:'#38BDF8',bg:'rgba(56,189,248,.12)'},
+  shopping:      {label:'Shopping',      emoji:'🛍️',color:'#A78BFA',bg:'rgba(167,139,250,.12)'},
+  entertainment: {label:'Entertainment', emoji:'🎬',color:'#FBBF24',bg:'rgba(251,191,36,.12)'},
+  health:        {label:'Health',        emoji:'💊',color:'#34D399',bg:'rgba(52,211,153,.12)'},
+  coffee:        {label:'Café & Coffee', emoji:'☕',color:'#FBBF24',bg:'rgba(251,191,36,.12)'},
+  groceries:     {label:'Groceries',     emoji:'🛒',color:'#A78BFA',bg:'rgba(167,139,250,.12)'},
+  other:         {label:'Other',         emoji:'💳',color:'#8B9BB4',bg:'rgba(139,155,180,.12)'},
+};
+
+// Default budget limits per category
+const DEFAULT_LIMITS = {food:300,transport:150,shopping:200,entertainment:100,health:80,coffee:80,groceries:200,other:150};
+
+const POTS = [
+  {emoji:'✈️',name:'Japan Trip',    cur:2350,target:5000, color:'#38BDF8',auto:true, due:'Dec 2026'},
+  {emoji:'💻',name:'MacBook Pro',   cur:3550,target:5000, color:'#B8F400',auto:true, due:'Jul 2026'},
+  {emoji:'🆘',name:'Emergency Fund',cur:9600,target:15000,color:'#FBBF24',auto:true, due:'Mar 2027'},
+  {emoji:'🎵',name:'Concert Fund',  cur:180, target:500,  color:'#A78BFA',auto:false,due:'Aug 2026'},
+  {emoji:'🏠',name:'House Down Pay',cur:5200,target:50000,color:'#8FA67A',auto:false,due:'Dec 2030'},
+];
+
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const TODAY_IDX = 2; // Wednesday for demo
+
+/* ═══════════════════════
+   STATE
+═══════════════════════ */
+let S = {
+  user:null, balance:0, saved:0, spent:0, ru:0,
+  xp:0, streak:0, txns:[], nextId:200,
+  selCat:'food', selDate:'Today',
+  ruEnabled:true, salaryAmt:200,
+  limits:{...DEFAULT_LIMITS},
+  weekSpend:[0,0,0,0,0,0,0],
+  curView:'splash', prevView:null,
+  obData:{income:null,goal:null,autosave:'100'},
+  loginMode:'login',
+};
+
+/* ═══════════════════════
+   NAVIGATION
+═══════════════════════ */
+const NAV = ['home','coach','savings','squad','rewards'];
+
+function goView(id){
+  const prev = S.curView;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('show','sl','sr','fi'));
+  const el = document.getElementById('v-'+id);
+  el.classList.add('show');
+  const pi=NAV.indexOf(prev), ni=NAV.indexOf(id);
+  if(pi>=0&&ni>=0) el.classList.add(ni>pi?'sl':'sr');
+  else el.classList.add('fi');
+  S.prevView=prev; S.curView=id;
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  const nb=document.getElementById('nb-'+id);
+  if(nb) nb.classList.add('on');
+  const showNav=NAV.includes(id);
+  document.getElementById('bn').style.display=showNav?'flex':'none';
+  if(id==='home') renderHome();
+  if(id==='savings') renderPots();
+  if(id==='limits') renderLimits();
+  if(id==='coach'){ document.getElementById('cdot').classList.remove('on'); renderDeals(); }
+  if(id==='rewards'||id==='savings') setTimeout(animBars,150);
+}
+function goBack(){ goView(S.prevView||'home'); }
+
+/* ═══════════════════════
+   AUTH
+═══════════════════════ */
+function setMode(m){
+  S.loginMode=m;
+  const il=m==='login';
+  document.getElementById('ml').style.cssText=il?'flex:1;padding:9px;border-radius:11px;background:var(--lime);color:var(--ink);border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;':'flex:1;padding:9px;border-radius:11px;background:transparent;color:var(--mu);border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;';
+  document.getElementById('ms').style.cssText=!il?'flex:1;padding:9px;border-radius:11px;background:var(--lime);color:var(--ink);border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;':'flex:1;padding:9px;border-radius:11px;background:transparent;color:var(--mu);border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;';
+  document.getElementById('sxtra').style.display=il?'none':'flex';
+  document.getElementById('cwrap').style.display=il?'none':'block';
+  document.getElementById('fgtlnk').style.display=il?'block':'none';
+  document.getElementById('ordiv').style.display=il?'flex':'none';
+  document.getElementById('authbtn').textContent=il?'Log In':'Create Account';
+  document.getElementById('lerr').style.display='none';
+}
+
+function showErr(m){ const e=document.getElementById('lerr'); e.textContent=m; e.style.display='block'; }
+
+function doAuth(){
+  const email=document.getElementById('email').value.trim().toLowerCase();
+  const pw=document.getElementById('pw').value;
+  if(!email||!pw){ showErr('Please fill in all fields.'); return; }
+  if(S.loginMode==='signup'){
+    const fn=document.getElementById('fn').value.trim();
+    const ln=document.getElementById('ln').value.trim();
+    const cpw=document.getElementById('cpw').value;
+    if(!fn||!ln){ showErr('Please enter your full name.'); return; }
+    if(pw.length<6){ showErr('Password must be at least 6 characters.'); return; }
+    if(pw!==cpw){ showErr('Passwords do not match.'); return; }
+    ACCS[email]={pw,name:fn+' '+ln,ini:(fn[0]+(ln[0]||'')).toUpperCase(),
+      balance:0,saved:0,spent:0,ru:0,xp:0,streak:0,level:'🌱 Seedling',salaryAmt:200,
+      txns:[],weekSpend:[0,0,0,0,0,0,0]};
+    loginAs(email,true); return;
+  }
+  const btn=document.getElementById('authbtn');
+  btn.textContent='Logging in…'; btn.disabled=true;
+  setTimeout(()=>{
+    const acc=ACCS[email];
+    if(!acc||acc.pw!==pw){ showErr('Incorrect email or password.'); btn.textContent='Log In'; btn.disabled=false; return; }
+    loginAs(email,false);
+  },900);
+}
+
+function quickL(e,p){ document.getElementById('email').value=e; document.getElementById('pw').value=p; doAuth(); }
+function doBio(){ showToast('🔐','Biometric authenticated!'); setTimeout(()=>quickL('aisha@gx.my','aisha123'),900); }
+function togglePw(){ const i=document.getElementById('pw'); i.type=i.type==='password'?'text':'password'; }
+
+function loginAs(email,isNew){
+  const acc=ACCS[email];
+  S.user=email; S.balance=acc.balance; S.saved=acc.saved; S.spent=acc.spent;
+  S.ru=acc.ru; S.xp=acc.xp; S.streak=acc.streak;
+  S.txns=acc.txns.map(t=>({...t})); S.nextId=200;
+  S.limits={...DEFAULT_LIMITS};
+  S.weekSpend=[...(acc.weekSpend||[0,0,0,0,0,0,0])];
+  S.salaryAmt=acc.salaryAmt||200;
+  S.ruEnabled=true;
+
+  const fn=acc.name.split(' ')[0];
+  document.getElementById('hname').textContent=fn.toUpperCase();
+  document.getElementById('hav').textContent=acc.ini;
+  document.getElementById('profav').textContent=acc.ini;
+  document.getElementById('profnm').textContent=acc.name.toUpperCase();
+  document.getElementById('proftg').textContent=email+' · '+acc.level;
+  document.getElementById('lbme').textContent=fn+' (you)';
+  document.getElementById('salary-sub').textContent='RM '+S.salaryAmt+' on payday';
+  updateXP();
+
+  if(isNew){
+    document.getElementById('obnm').textContent=fn+'!';
+    document.getElementById('bn').style.display='none';
+    goView('onboard');
+  } else {
+    document.getElementById('bn').style.display='flex';
+    goView('home');
+    setTimeout(()=>showToast('🔥','Welcome back, '+fn+'! '+S.streak+'-day streak alive 💪'),600);
+  }
+}
+
+function doLogout(){
+  showDlg('Log Out','Are you sure you want to log out?','Log Out','cbox-danger',()=>{
+    S.user=null;
+    document.getElementById('bn').style.display='none';
+    document.getElementById('email').value='';
+    document.getElementById('pw').value='';
+    document.getElementById('lerr').style.display='none';
+    setMode('login');
+    goView('login');
+    showToast('👋','Logged out. See you soon!');
+  });
+}
+
+/* ═══════════════════════
+   ONBOARDING
+═══════════════════════ */
+function nextOb(s){
+  document.querySelectorAll('.obs').forEach(x=>x.classList.remove('active'));
+  document.getElementById('ob'+s).classList.add('active');
+  document.querySelectorAll('.obdd').forEach((d,i)=>d.classList.toggle('on',i<=s));
+}
+function selOb(el,k){
+  const g=el.parentElement.parentElement;
+  g.querySelectorAll('.obchip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel'); S.obData[k]=el.dataset.val;
+}
+function skipOb(){ finishOb(); }
+function finishOb(){
+  document.getElementById('bn').style.display='flex';
+  goView('home');
+  showToast('🎉','You\'re all set! Let\'s build your financial future 🚀');
+}
+
+/* ═══════════════════════
+   AUTO-SAVE TOGGLE
+═══════════════════════ */
+function toggleAutoSave(){
+  S.ruEnabled=!S.ruEnabled;
+  const cls=S.ruEnabled?'on':'off';
+  document.getElementById('ru-tog').className='tog '+cls;
+  document.getElementById('ru-tog2').className='tog '+cls;
+  document.getElementById('ar-sub').textContent=S.ruEnabled
+    ?'Auto-saving the sen from every purchase'
+    :'Auto-Save is OFF — tap to enable';
+  showToast(S.ruEnabled?'⚡':'⏸',S.ruEnabled
+    ?'Auto-Save enabled! The sen from every purchase goes to savings.'
+    :'Auto-Save paused.');
+}
+
+function editSalaryTransfer(){
+  // Reuse confirm dialog as input prompt
+  document.getElementById('cbox-title').textContent='Salary Auto-Transfer';
+  document.getElementById('cbox-desc').innerHTML=`<input class="inp" id="salary-inp" type="number" inputmode="decimal" placeholder="${S.salaryAmt}" style="margin-top:8px;font-size:18px;text-align:center;" min="0" step="50">
+  <div style="font-size:11px;opacity:.4;margin-top:6px;text-align:center;">Amount transferred to savings on payday</div>`;
+  document.getElementById('cbox-ok').textContent='Save';
+  document.getElementById('cbox-ok').className='cbox-btn cbox-ok';
+  document.getElementById('cdlg').classList.add('open');
+  document.getElementById('cbox-ok').onclick=()=>{
+    const v=parseFloat(document.getElementById('salary-inp').value);
+    if(!isNaN(v)&&v>=0){
+      S.salaryAmt=v;
+      document.getElementById('salary-sub').textContent='RM '+v+' on payday';
+      showToast('⚡','Salary auto-transfer set to RM '+v+'/month');
+    }
+    closeDlg();
+  };
+  setTimeout(()=>{ const i=document.getElementById('salary-inp'); if(i) i.focus(); },200);
+}
+
+/* ═══════════════════════
+   BUDGET LIMITS
+═══════════════════════ */
+function renderLimits(){
+  const ct=catTotals();
+  const total=Object.values(ct).reduce((a,b)=>a+b,0);
+  const totalBudget=Object.values(S.limits).reduce((a,b)=>a+b,0);
+
+  document.getElementById('limlist').innerHTML=Object.entries(CATS).map(([k,c])=>{
+    const spent=ct[k]||0;
+    const limit=S.limits[k];
+    const pct=Math.min(100,(spent/limit)*100);
+    const over=spent>limit;
+    return `<div class="lim-row">
+      <div class="lim-ico" style="background:${c.bg}">${c.emoji}</div>
+      <div class="lim-info">
+        <div class="lim-name">${c.label}</div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:4px;">
+          <span style="opacity:.35;">RM ${spent.toFixed(2)} spent</span>
+          <span style="color:${over?'var(--coral)':'var(--lime)'};">${over?'⚠ Over':'✓ '+pct.toFixed(0)+'%'}</span>
+        </div>
+        <div class="lim-prog"><div class="lim-fill" style="width:${pct}%;background:${over?'var(--coral)':c.color};"></div></div>
+      </div>
+      <div class="lim-right">
+        <div class="lim-val" onclick="editLimit('${k}','${c.label}',${c.emoji?'\''+c.emoji+'\'':'\'\''})" title="Tap to edit">RM ${limit}</div>
+        <button class="lim-edit" onclick="editLimit('${k}','${c.label}','${c.emoji}')">✏️</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Monthly summary
+  document.getElementById('mssummary').innerHTML=`
+    <div class="ms-row"><span class="ms-label">💰 Total Budget</span><span class="ms-val">RM ${totalBudget.toLocaleString()}</span></div>
+    <div class="ms-row"><span class="ms-label">💸 Total Spent</span><span class="ms-val" style="color:var(--coral)">RM ${total.toFixed(2)}</span></div>
+    <div class="ms-row"><span class="ms-label">✅ Remaining</span><span class="ms-val" style="color:${totalBudget-total>0?'var(--lime)':'var(--coral)'}">RM ${(totalBudget-total).toFixed(2)}</span></div>
+    <div class="ms-row"><span class="ms-label">⚡ Auto Round-Ups</span><span class="ms-val" style="color:var(--lime)">RM ${S.ru.toFixed(2)}</span></div>
+    <div class="ms-row" style="border-bottom:none;"><span class="ms-label">📈 Savings Rate</span><span class="ms-val" style="color:var(--sky)">${S.spent+S.saved>0?((S.saved/(S.spent+S.saved))*100).toFixed(1):0}%</span></div>
+  `;
+  setTimeout(()=>{
+    document.querySelectorAll('.lim-fill').forEach(el=>{const w=el.style.width;el.style.width='0';requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.width=w));});
+  },100);
+}
+
+function editLimit(cat,label,emoji){
+  document.getElementById('cbox-title').textContent=`${emoji} ${label} Limit`;
+  document.getElementById('cbox-desc').innerHTML=`<div style="font-size:13px;opacity:.5;margin-bottom:10px;">Set your monthly spending cap for ${label}.</div>
+  <input class="inp" id="lim-inp" type="number" inputmode="decimal" placeholder="${S.limits[cat]}" style="font-size:18px;text-align:center;" min="0" step="10">
+  <div style="font-size:11px;opacity:.4;margin-top:6px;text-align:center;">You've spent RM ${(catTotals()[cat]||0).toFixed(2)} this month</div>`;
+  document.getElementById('cbox-ok').textContent='Set Limit';
+  document.getElementById('cbox-ok').className='cbox-btn cbox-ok';
+  document.getElementById('cdlg').classList.add('open');
+  document.getElementById('cbox-ok').onclick=()=>{
+    const v=parseFloat(document.getElementById('lim-inp').value);
+    if(!isNaN(v)&&v>0){
+      S.limits[cat]=Math.round(v);
+      showToast('✅',`${label} limit set to RM ${Math.round(v)}/month`);
+      renderLimits(); renderHome();
+    }
+    closeDlg();
+  };
+  setTimeout(()=>{ const i=document.getElementById('lim-inp'); if(i){ i.focus(); i.select(); }},200);
+}
+
+/* ═══════════════════════
+   HOME RENDER
+═══════════════════════ */
+function catTotals(){
+  const ct={};
+  S.txns.forEach(t=>ct[t.cat]=(ct[t.cat]||0)+t.amt);
+  return ct;
+}
+
+function renderHome(){
+  const h=new Date().getHours();
+  document.getElementById('hgreet').textContent=h<12?'Good morning,':h<17?'Good afternoon,':'Good evening,';
+  document.getElementById('balamt').textContent='RM '+S.balance.toFixed(2);
+  document.getElementById('hsaved').textContent='RM '+S.saved.toFixed(0);
+  document.getElementById('hspent').textContent='RM '+S.spent.toFixed(0);
+  document.getElementById('rutotal').textContent='⚡ RM '+S.ru.toFixed(2);
+  const left=Math.max(0,Object.values(S.limits).reduce((a,b)=>a+b,0)-S.spent);
+  document.getElementById('hleft').textContent='RM '+left.toFixed(0);
+
+  // Sync round-up toggle UI
+  const rc=S.ruEnabled?'on':'off';
+  document.getElementById('ru-tog').className='tog '+rc;
+  document.getElementById('ru-tog2').className='tog '+rc;
+
+  // Weekly chart
+  renderWeekChart();
+
+  const ct=catTotals();
+
+  // Alerts
+  const az=document.getElementById('az');
+  const alerts=[];
+  Object.entries(ct).forEach(([c,v])=>{
+    const b=CATS[c]; const lim=S.limits[c];
+    if(!b||!lim) return;
+    const pct=v/lim;
+    if(pct>=1) alerts.push({t:'warn',i:b.emoji,m:`<strong>${b.label}</strong> budget exceeded by RM ${(v-lim).toFixed(2)}! Consider cutting back.`});
+    else if(pct>=.8) alerts.push({t:'info',i:b.emoji,m:`${(pct*100)|0}% of <strong>${b.label}</strong> budget used. RM ${(lim-v).toFixed(2)} left.`});
+  });
+  if(S.ruEnabled && S.ru>0) alerts.unshift({t:'good',i:'⚡',m:`You've auto-saved <strong>RM ${S.ru.toFixed(2)}</strong> in round-ups this month!`});
+  az.innerHTML=alerts.slice(0,2).map(a=>`<div class="ab ${a.t}"><span class="ai">${a.i}</span><span class="at">${a.m}</span></div>`).join('');
+
+  // Budget bars
+  const bl=document.getElementById('budgetlist');
+  const active=Object.keys(ct).sort((a,b)=>ct[b]-ct[a]);
+  if(!active.length){
+    bl.innerHTML=`<div style="text-align:center;padding:24px 20px;opacity:.28;"><div style="font-size:32px;margin-bottom:8px;">💸</div><div style="font-size:13px;line-height:1.55;">No transactions yet.<br>Tap <strong>＋</strong> to log your first expense!</div></div>`;
+  } else {
+    bl.innerHTML=active.map(cat=>{
+      const b=CATS[cat]||{label:cat,emoji:'💳',color:'#8B9BB4',bg:'rgba(139,155,180,.12)'};
+      const lim=S.limits[cat]||100;
+      const spent=ct[cat];
+      const pct=Math.min(100,(spent/lim)*100);
+      const over=spent>lim;
+      return `<div class="br" onclick="showToast('${b.emoji}','${b.label}: RM ${spent.toFixed(2)} of RM ${lim} limit')">
+        <div class="cico" style="background:${b.bg}">${b.emoji}</div>
+        <div class="bii">
+          <div class="bin">${b.label}</div>
+          <div class="bibb"><div class="bib" style="width:${pct}%;background:${over?'var(--coral)':b.color}"></div></div>
+        </div>
+        <div class="bir">
+          <div class="bis" style="color:${over?'var(--coral)':'var(--mist)'}">${over?'⚠ ':''}RM ${spent.toFixed(2)}</div>
+          <div class="bio">of RM ${lim}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Transactions
+  const tl=document.getElementById('txnlist');
+  const rec=[...S.txns].reverse().slice(0,8);
+  tl.innerHTML=rec.length?rec.map(t=>{
+    const b=CATS[t.cat]||{emoji:'💳',bg:'rgba(139,155,180,.12)'};
+    return `<div class="txnr">
+      <div class="tico" style="background:${b.bg}">${b.emoji}</div>
+      <div class="ti"><div class="tn">${t.desc}</div><div class="tm">${t.cat} · ${t.date}</div></div>
+      <div class="tr">
+        <div class="ta" style="color:var(--coral)">-RM ${t.amt.toFixed(2)}</div>
+        ${t.ru>0?`<div class="tru">+RM ${t.ru.toFixed(2)} saved ⚡</div>`:''}
+      </div>
+      <button class="tdel" onclick="delTxn(${t.id},event)">Delete</button>
+    </div>`;
+  }).join(''):'';
+}
+
+function renderWeekChart(){
+  const days=DAYS;
+  const max=Math.max(...S.weekSpend,1);
+  document.getElementById('wc-total').textContent='RM '+S.weekSpend.reduce((a,b)=>a+b,0).toFixed(2)+' spent';
+  document.getElementById('week-bars').innerHTML=days.map((d,i)=>{
+    const v=S.weekSpend[i]||0;
+    const pct=(v/max)*100;
+    const isToday=i===TODAY_IDX;
+    const col=isToday?'var(--lime)':v>0?'rgba(184,244,0,.3)':'rgba(255,255,255,.06)';
+    return `<div class="bar-col">
+      <div class="bar-fill ${isToday?'today':''}" style="height:${Math.max(pct,3)}%;background:${col};" title="RM ${v.toFixed(2)}">
+        ${v>0?`<div class="bar-amt" style="color:${isToday?'var(--lime)':'var(--mist)'}">RM ${v.toFixed(0)}</div>`:''}
+      </div>
+      <div class="bar-lbl" style="${isToday?'color:var(--lime);opacity:.8;font-weight:700;':''}">${d}</div>
+    </div>`;
+  }).join('');
+}
+
+function delTxn(id,e){
+  e.stopPropagation();
+  const t=S.txns.find(x=>x.id===id); if(!t) return;
+  showDlg('Delete Transaction',`Delete "${t.desc}" (RM ${t.amt.toFixed(2)})?`,'Delete','cbox-danger',()=>{
+    S.txns=S.txns.filter(x=>x.id!==id);
+    S.spent-=t.amt; S.balance+=t.amt;
+    if(t.ru>0){ S.ru-=t.ru; S.saved-=t.ru; }
+    // Remove from week
+    S.weekSpend[TODAY_IDX]=Math.max(0,(S.weekSpend[TODAY_IDX]||0)-(t.date==='Today'?t.amt:0));
+    renderHome();
+    showToast('🗑️','Transaction deleted');
+  });
+}
+
+/* ═══════════════════════
+   ADD EXPENSE SHEET
+═══════════════════════ */
+function openSheet(){ document.getElementById('sbg').classList.add('open'); setTimeout(()=>document.getElementById('amt').focus(),350); }
+function closeSheet(){
+  document.getElementById('sbg').classList.remove('open');
+  document.getElementById('amt').value='';
+  document.getElementById('desc').value='';
+  document.getElementById('ruhin').textContent='';
+  selDateByKey('Today');
+}
+function maybeCls(e){ if(e.target===document.getElementById('sbg')) closeSheet(); }
+
+function selCat(el){ document.querySelectorAll('.cchip').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); S.selCat=el.dataset.cat; }
+function selDate(el){ document.querySelectorAll('.dchip').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); S.selDate=el.dataset.d; document.getElementById('datepick').style.display=el.dataset.d==='Other'?'block':'none'; }
+function selDateByKey(k){ document.querySelectorAll('.dchip').forEach(c=>c.classList.toggle('sel',c.dataset.d===k)); S.selDate=k; document.getElementById('datepick').style.display='none'; }
+
+function previewRU(){
+  const v=parseFloat(document.getElementById('amt').value);
+  if(!isNaN(v)&&v>0&&S.ruEnabled){
+    const sen=parseFloat((v % 1).toFixed(2));
+    document.getElementById('ruhin').textContent=sen>0?`⚡ RM ${sen.toFixed(2)} (the sen) will be auto-saved`:'⚡ Whole ringgit — no sen to save';
+  } else { document.getElementById('ruhin').textContent=S.ruEnabled?'':'Auto-Save is OFF'; }
+}
+
+function submitTxn(){
+  const amt=parseFloat(document.getElementById('amt').value);
+  if(!amt||amt<=0){ showToast('⚠️','Please enter a valid amount'); return; }
+  const rawDesc=document.getElementById('desc').value.trim();
+  const desc=rawDesc||(CATS[S.selCat]?.label||S.selCat);
+  const dateVal=S.selDate==='Other'?(document.getElementById('datepick').value||'Today'):S.selDate;
+
+  // Auto-save only the sen (decimal/cents portion) of the payment
+  const sen=parseFloat((amt % 1).toFixed(2));
+  const ru=S.ruEnabled&&sen>0?sen:0;
+
+  S.txns.push({id:S.nextId++,cat:S.selCat,desc,amt,date:dateVal,ru});
+  S.spent+=amt; S.balance-=amt;
+  if(ru>0){ S.ru+=ru; S.saved+=ru; }
+
+  // Update week chart
+  if(dateVal==='Today') S.weekSpend[TODAY_IDX]=(S.weekSpend[TODAY_IDX]||0)+amt;
+  else if(dateVal==='Yesterday') S.weekSpend[Math.max(0,TODAY_IDX-1)]=(S.weekSpend[Math.max(0,TODAY_IDX-1)]||0)+amt;
+
+  S.xp+=10; updateXP();
+  closeSheet(); renderHome();
+
+  const ct=catTotals();
+  const lim=S.limits[S.selCat];
+  const over=lim&&ct[S.selCat]>lim;
+  const b=CATS[S.selCat];
+
+  if(ru>0) showToast('⚡',`Logged! RM ${ru.toFixed(2)} sen auto-saved. +10 XP 🎉`);
+  else if(over) showToast('⚠️',`Heads up! You've exceeded your <strong>${b?.label}</strong> limit by RM ${(ct[S.selCat]-lim).toFixed(2)}`);
+  else showToast('✅',`RM ${amt.toFixed(2)} logged — ${desc}`);
+
+  if(over){ setTimeout(()=>document.getElementById('cdot').classList.add('on'),1500); }
+}
+
+/* ═══════════════════════
+   SAVINGS POTS
+═══════════════════════ */
+function renderPots(){
+  const total=POTS.reduce((s,p)=>s+p.cur,0);
+  document.getElementById('sstotal').textContent='RM '+total.toLocaleString();
+  document.getElementById('ssru').textContent='RM '+Math.round(S.ru);
+  document.getElementById('sspot').textContent=POTS.length;
+  document.getElementById('potslist').innerHTML=POTS.map(p=>{
+    const pct=Math.min(100,(p.cur/p.target)*100);
+    return `<div class="potc" onclick="showToast('${p.emoji}','<strong>${p.name}</strong> — RM ${p.cur.toLocaleString()} / RM ${p.target.toLocaleString()} · ${p.due}')">
+      <div class="pottop">
+        <div class="potico" style="background:${p.color}18">${p.emoji}</div>
+        <div class="potinf"><div class="potnm">${p.name}</div><div class="potdue">Target: ${p.due}</div></div>
+        <div class="potamt"><div class="potcur" style="color:${p.color}">RM ${p.cur.toLocaleString()}</div><div class="pottgt">of RM ${p.target.toLocaleString()}</div></div>
+      </div>
+      <div class="potbb"><div class="potb" style="width:${pct}%;background:${p.color}"></div></div>
+      <div class="potft"><div class="potpct" style="color:${p.color}">${pct.toFixed(0)}%</div>${p.auto?'<div class="pottag">AUTO ⚡</div>':''}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════
+   AI COACH
+═══════════════════════ */
+const SUGGS=[
+  ['📊 Spending','Analyse my spending'],
+  ['⚠️ Over budget?','Am I overspending?'],
+  ['💡 Save faster','How to save faster?'],
+  ['⚡ Round-ups','How do round-ups work?'],
+  ['✈️ Japan goal','Tell me about my Japan savings'],
+  ['🏆 Level up','How close am I to Forest level?'],
+];
+function renderSuggs(){ document.getElementById('suggw').innerHTML=SUGGS.map(([l,v])=>`<div class="sgpill" onclick="sendAI('${v}')">${l}</div>`).join(''); }
+function sendAI(t){ document.getElementById('ci').value=t; doSend(); }
+
+async function doSend(){
+  const ci=document.getElementById('ci');
+  const txt=ci.value.trim(); if(!txt) return;
+  ci.value=''; document.getElementById('suggw').innerHTML='';
+  const cm=document.getElementById('chatm');
+  const ud=document.createElement('div');
+  ud.className='msg u';
+  ud.innerHTML=`<div class="mb">${txt}</div><div class="mt">${now()}</div>`;
+  cm.appendChild(ud); cm.scrollTop=cm.scrollHeight;
+  const td=document.createElement('div'); td.className='msg ai';
+  td.innerHTML=`<div class="typing-b"><div class="td"></div><div class="td"></div><div class="td"></div></div>`;
+  cm.appendChild(td); cm.scrollTop=cm.scrollHeight;
+  await sleep(900+Math.random()*600);
+  td.remove();
+  const r=aiReply(txt);
+  const ad=document.createElement('div'); ad.className='msg ai';
+  ad.innerHTML=`<div class="mb">${r}</div><div class="mt">${now()}</div>`;
+  cm.appendChild(ad); cm.scrollTop=cm.scrollHeight;
+  S.xp+=10; updateXP(); renderSuggs();
+}
+
+function aiReply(msg){
+  const m=msg.toLowerCase();
+  const ct=catTotals();
+  const top=Object.entries(ct).sort((a,b)=>b[1]-a[1])[0];
+  const total=Object.values(ct).reduce((a,b)=>a+b,0);
+
+  if(m.includes('deal')||m.includes('promo')||m.includes('discount')||m.includes('offer')||m.includes('voucher')){
+    const ct=catTotals();
+    const topCats=Object.keys(ct).sort((a,b)=>ct[b]-ct[a]).slice(0,2);
+    const topNames=topCats.map(c=>CATS[c]?.label||c).join(' & ');
+    renderDeals();
+    return `I've refreshed your deals below! 👇🏷️<br><br>Based on your spending${topNames?` (you spend most on <strong>${topNames}</strong>)`:''}I've picked the best live promos for you.<br><br>💡 <strong>How it works:</strong><br>• Deals are matched to your top categories<br>• GX-Exclusive deals only available to GX Pay users<br>• Tap any deal card to see details & save it<br><br>New deals refresh daily — tap <strong>↻</strong> anytime!`;
+  }
+  if(m.includes('round')||m.includes('auto')||m.includes('sen')){
+    return `Here's how Auto-Save Sen works:<br><br>⚡ Every time you make a payment, GX RiseUp automatically saves the <strong>sen (cents) portion</strong> of that amount.<br><br>Example:<br>• You pay <strong>RM 1.20</strong> → RM 0.20 auto-saved<br>• You pay <strong>RM 24.90</strong> → RM 0.90 auto-saved<br>• You pay <strong>RM 7.00</strong> → RM 0.00 (no sen to save)<br><br>You've saved <strong>RM ${S.ru.toFixed(2)}</strong> this way so far — without even thinking about it! 💪<br><br>Auto-Save Sen is currently <strong>${S.ruEnabled?'ON ⚡':'OFF ⏸'}</strong>. ${S.ruEnabled?'':'Toggle it on in your Profile settings!'}`;
+  }
+  if(m.includes('limit')||m.includes('budget')||m.includes('cap')){
+    const overs=Object.entries(ct).filter(([c,v])=>v>S.limits[c]);
+    return `Your current spending limits:<br><br>${Object.entries(S.limits).map(([c,l])=>{const b=CATS[c];const s=ct[c]||0;const o=s>l;return `${b.emoji} <strong>${b.label}:</strong> RM ${s.toFixed(2)} / RM ${l} ${o?'⚠':'✓'}`;}).join('<br>')}<br><br>${overs.length?`You're over limit on <strong>${overs.length}</strong> categor${overs.length>1?'ies':'y'}. Tap "Edit Limits →" on the Home screen to adjust.`:'All within limits — great work! 🎉'}`;
+  }
+  if(m.includes('analys')||m.includes('breakdown')||m.includes('spend')){
+    if(!total) return "No transactions yet! Tap <strong>＋</strong> on the Home screen to start logging, and I'll give you personalised insights. 📊";
+    const lines=Object.entries(ct).map(([c,v])=>`${CATS[c]?.emoji||'💳'} <strong>${CATS[c]?.label||c}:</strong> RM ${v.toFixed(2)}`).join('<br>');
+    return `Your spending breakdown:<br><br>${lines}<br><br>💰 <strong>Total: RM ${total.toFixed(2)}</strong><br><br>${top?`Biggest category: <strong>${CATS[top[0]]?.label}</strong>. `:''}Week total: RM ${S.weekSpend.reduce((a,b)=>a+b,0).toFixed(2)}.`;
+  }
+  if(m.includes('overspend')||m.includes('over budget')||m.includes('over limit')){
+    const overs=Object.entries(ct).filter(([c,v])=>v>S.limits[c]);
+    if(!overs.length) return total?'Great news! You\'re within all your spending limits. 🎉 Keep it up!':'Log some expenses first and I\'ll check!';
+    return `Over limit in ${overs.length} categor${overs.length>1?'ies':'y'}:<br><br>`+overs.map(([c,v])=>`${CATS[c].emoji} <strong>${CATS[c].label}:</strong> RM ${(v-S.limits[c]).toFixed(2)} over limit`).join('<br>')+`<br><br>Tip: Tap "Edit Limits →" on Home to adjust your caps, or ask me for tips to cut back.`;
+  }
+  if(m.includes('save faster')||m.includes('save more')){
+    return `3 high-impact moves:<br><br>1️⃣ <strong>Auto-Save Sen:</strong> Currently saving the sen from every payment — you've saved RM ${S.ru.toFixed(2)} automatically. Small amounts compound fast!<br><br>2️⃣ <strong>Salary auto-transfer:</strong> Set RM ${S.salaryAmt} to move to savings on payday — it's already set! Consider increasing it.<br><br>3️⃣ <strong>Cut your top spend:</strong> ${top?`Reducing ${CATS[top[0]]?.label||top[0]} by 20% = RM ${(top[1]*.2).toFixed(0)} saved/month.`:'Log expenses first for personalised tips.'}`;
+  }
+  if(m.includes('japan')||m.includes('travel')){
+    const p=POTS.find(x=>x.name.toLowerCase().includes('japan'));
+    return p?`Japan Trip pot: <strong>${((p.cur/p.target)*100).toFixed(0)}%</strong> funded — RM ${p.cur.toLocaleString()} of RM ${p.target.toLocaleString()}!<br><br>At RM 200/month auto-save → hits target in <strong>${Math.ceil((p.target-p.cur)/200)} months</strong> (${p.due}).<br><br>🚀 Tip: Cutting café spend (RM ${(ct.coffee||0).toFixed(0)}/month) to your limit of RM ${S.limits.coffee} saves RM ${Math.max(0,(ct.coffee||0)-S.limits.coffee).toFixed(0)} extra toward Japan!`:'Create a Japan pot in Savings → I\'ll plan the timeline! 🗾';
+  }
+  if(m.includes('level')||m.includes('forest')||m.includes('xp')){
+    const tF=Math.max(0,5000-S.xp);
+    return `You're at <strong>${S.xp.toLocaleString()} XP</strong> — <strong>${tF.toLocaleString()} XP to Forest</strong> 🌲<br><br>Forest unlocks:<br>💳 2× cashback on ALL GX purchases<br>🎟️ Concert pre-sale access<br><br>Fastest XP path:<br>⚡ Daily save = +50 XP<br>🤖 Coach chat = +10 XP<br>👥 Squad boost = +75 XP<br><br>${tF>0?`At max effort: ~${Math.ceil(tF/135)} days!`:'You\'ve reached Forest! 🎉'}`;
+  }
+  if(m.includes('grad')||m.includes('first job')||m.includes('fresh')){
+    return `Top 5 rules for fresh Malaysian grads:<br><br>1️⃣ <strong>50/30/20 rule</strong> — 50% needs, 30% wants, 20% savings from every paycheck.<br><br>2️⃣ <strong>Emergency fund first</strong> — 3 months of expenses before anything else. GX RiseUp auto-saves for you.<br><br>3️⃣ <strong>Avoid BNPL traps</strong> — "Buy now, pay later" is a debt accelerator. Only use it if you have the cash saved.<br><br>4️⃣ <strong>Set spending limits</strong> — You can set per-category caps right in this app! Tap "Edit Limits →" on Home.<br><br>5️⃣ <strong>Auto-Save Sen</strong> — Every payment with sen (like RM 4.50) saves the 50 sen automatically → RM ${S.ru>0?S.ru.toFixed(2):'hundreds'} over a year. You're already doing it! 💪`;
+  }
+  if(!total) return `I'm ready to help! 💪<br><br>Start by logging expenses with the <strong>＋</strong> button on Home. Then try:<br>• "Analyse my spending"<br>• "Am I over budget?"<br>• "How do round-ups work?"<br>• "Tips for fresh graduates"`;
+  return `You've logged <strong>${S.txns.length} transaction${S.txns.length!==1?'s':''}</strong> totalling RM ${total.toFixed(2)}.<br><br>Try asking:<br>• "Analyse my spending"<br>• "Am I over my limits?"<br>• "How to save faster?"<br>• "How do round-ups work?"`;
+}
+
+/* ═══════════════════════
+   XP + REWARDS
+═══════════════════════ */
+function addXP(n,icon,msg){ S.xp+=n; updateXP(); showToast(icon,msg); }
+function updateXP(){
+  const pct=Math.min(100,(S.xp/5000)*100);
+  const tF=Math.max(0,5000-S.xp);
+  const bar=document.getElementById('xpbar'); if(bar) bar.style.width=pct+'%';
+  const xpel=document.getElementById('rhxp'); if(xpel) xpel.textContent=S.xp.toLocaleString()+' XP · '+tF.toLocaleString()+' to Forest';
+  document.getElementById('strkXp').textContent='· '+S.xp.toLocaleString()+' XP · '+(S.xp>=5000?'🌲 Forest':'🌳 Grove');
+  document.getElementById('strkTxt').textContent=S.streak+'-day streak!';
+}
+
+/* ═══════════════════════
+   CONFIRM DIALOG
+═══════════════════════ */
+let _dlgCb=null;
+function showDlg(title,desc,okLabel,okClass,cb){
+  document.getElementById('cbox-title').textContent=title;
+  document.getElementById('cbox-desc').innerHTML=desc;
+  document.getElementById('cbox-ok').textContent=okLabel;
+  document.getElementById('cbox-ok').className='cbox-btn '+(okClass||'cbox-ok');
+  _dlgCb=cb;
+  document.getElementById('cbox-ok').onclick=()=>{ closeDlg(); if(_dlgCb) _dlgCb(); };
+  document.getElementById('cdlg').classList.add('open');
+}
+function closeDlg(){ document.getElementById('cdlg').classList.remove('open'); }
+
+/* ═══════════════════════
+   TOAST
+═══════════════════════ */
+let _tt;
+function showToast(icon,html){
+  document.getElementById('tico').textContent=icon;
+  document.getElementById('ttxt').innerHTML=html;
+  const t=document.getElementById('toast');
+  t.classList.add('show'); clearTimeout(_tt);
+  _tt=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+/* ═══════════════════════
+   UTILS
+═══════════════════════ */
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function now(){ const d=new Date(); return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0'); }
+function animBars(){
+  document.querySelectorAll('.potb,.bib,.chfill,.xpfill').forEach(el=>{
+    const w=el.style.width; el.style.width='0';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.width=w));
+  });
+}
+function updateClock(){ document.getElementById('clock').textContent=now(); }
+
+/* ═══════════════════════
+   AI DEAL FINDER
+═══════════════════════ */
+const ALL_DEALS = [
+  // Food
+  {cat:'food',     ico:'🍔', merchant:'GrabFood',        desc:'20% off min. RM 15 order',             save:'Save RM 3+',  exp:'Ends Sun',  tag:'hot',  tagLabel:'🔥 HOT'},
+  {cat:'food',     ico:'🍜', merchant:'Foodpanda',        desc:'Free delivery all day for GX users',   save:'Save RM 5',   exp:'Today only',tag:'new',  tagLabel:'✨ NEW'},
+  {cat:'food',     ico:'🍱', merchant:'McDonalds',      desc:'McValue meal RM 10.90 with GX Pay',    save:'Save RM 4',   exp:'All month', tag:'exc',  tagLabel:'GX EXCL'},
+  {cat:'food',     ico:'🥗', merchant:'Salad Atelier',   desc:'Buy 1 free 1 on all rice bowls',        save:'Save RM 15',  exp:'Ends Mon',  tag:'hot',  tagLabel:'🔥 HOT'},
+  // Coffee
+  {cat:'coffee',   ico:'☕', merchant:'Zus Coffee',       desc:'RM 5 off any Large drink via GX Pay',  save:'Save RM 5',   exp:'All month', tag:'exc',  tagLabel:'GX EXCL'},
+  {cat:'coffee',   ico:'🧋', merchant:'Tealive',          desc:'Buy 2 get 1 free on all bubble tea',   save:'Save RM 8',   exp:'Weekends',  tag:'new',  tagLabel:'✨ NEW'},
+  {cat:'coffee',   ico:'☕', merchant:'Starbucks',        desc:'Grande for Tall price on Mon & Tue',   save:'Save RM 4',   exp:'Mon–Tue',   tag:'hot',  tagLabel:'🔥 HOT'},
+  // Transport
+  {cat:'transport',ico:'🚗', merchant:'Grab',             desc:'RM 4 off next 3 rides, code GXRIDE',   save:'Save RM 12',  exp:'This week', tag:'exc',  tagLabel:'GX EXCL'},
+  {cat:'transport',ico:'🛵', merchant:'AirAsia Ride',     desc:'Flat RM 5 rides within 5km zones',     save:'Save RM 3+',  exp:'All month', tag:'new',  tagLabel:'✨ NEW'},
+  {cat:'transport',ico:'🚇', merchant:'Touch n Go',     desc:'10% cashback on LRT & MRT top-ups',    save:'10% back',    exp:'Jun 2026',  tag:'hot',  tagLabel:'🔥 HOT'},
+  // Shopping
+  {cat:'shopping', ico:'🛍️', merchant:'Shopee',           desc:'Extra 15% off with GX Pay checkout',   save:'Save 15%',    exp:'Ends Fri',  tag:'exc',  tagLabel:'GX EXCL'},
+  {cat:'shopping', ico:'📦', merchant:'Lazada',           desc:'Free shipping + RM 8 voucher on RM 50+',save:'Save RM 8+', exp:'This week', tag:'hot',  tagLabel:'🔥 HOT'},
+  {cat:'shopping', ico:'👟', merchant:'Nike MY',          desc:'Members get 20% off sale items',       save:'Save 20%',    exp:'Jun 30',    tag:'new',  tagLabel:'✨ NEW'},
+  // Groceries
+  {cat:'groceries',ico:'🛒', merchant:'Jaya Grocer',      desc:'RM 10 off RM 80 spend with GX Pay',    save:'Save RM 10',  exp:'All month', tag:'exc',  tagLabel:'GX EXCL'},
+  {cat:'groceries',ico:'🥦', merchant:'Village Grocer',   desc:'5% cashback on fresh produce',         save:'5% cashback', exp:'Weekdays',  tag:'new',  tagLabel:'✨ NEW'},
+  {cat:'groceries',ico:'🧺', merchant:'Lotuss',         desc:'Buy RM 100, get RM 15 e-voucher',      save:'Save RM 15',  exp:'Ends Sun',  tag:'hot',  tagLabel:'🔥 HOT'},
+  // Entertainment
+  {cat:'entertainment',ico:'🎬',merchant:'TGV Cinemas',  desc:'RM 10 tickets every Wednesday',         save:'Save RM 8',   exp:'Every Wed', tag:'exc',  tagLabel:'GX EXCL'},
+  {cat:'entertainment',ico:'🎮',merchant:'Steam MY',     desc:'Extra 5% off during flash sales',       save:'Save 5%+',    exp:'Ongoing',   tag:'new',  tagLabel:'✨ NEW'},
+  // Health
+  {cat:'health',   ico:'💊', merchant:'Guardian',         desc:'12% off vitamins & supplements',       save:'Save 12%',    exp:'All month', tag:'hot',  tagLabel:'🔥 HOT'},
+  {cat:'health',   ico:'🏋️', merchant:'Celebrity Fitness',desc:'No joining fee + 1 month free',        save:'Save RM 150', exp:'Jun 2026',  tag:'exc',  tagLabel:'GX EXCL'},
+];
+
+function getPersonalisedDeals(){
+  const ct = catTotals();
+  const spent = Object.keys(ct);
+  // Always include top spend cats first, then fill from others
+  const sorted = [...new Set([...Object.keys(ct).sort((a,b)=>(ct[b]||0)-(ct[a]||0)), 'food','coffee','transport','shopping'])];
+  let picks = [];
+  sorted.forEach(cat => {
+    const pool = ALL_DEALS.filter(d => d.cat === cat);
+    if(pool.length) picks.push(pool[Math.floor(Math.random()*pool.length)]);
+  });
+  // dedupe by merchant, limit to 6
+  const seen = new Set();
+  return picks.filter(d => { if(seen.has(d.merchant)) return false; seen.add(d.merchant); return true; }).slice(0, 6);
+}
+
+function renderDeals(){
+  const ds = getPersonalisedDeals();
+  const scroll = document.getElementById('deals-scroll');
+  if(!scroll) return;
+  if(!ds.length){
+    scroll.innerHTML = '<div class="deals-empty">Log some expenses so I can find deals for you! 🔍</div>';
+    return;
+  }
+  // Store current picks globally so dealTap can look them up safely
+  window._currentDeals = ds;
+  scroll.innerHTML = ds.map((d,i) => `
+    <div class="deal-card ${d.cat}" onclick="dealTap(${i})">
+      <div class="deal-tag ${d.tag}">${d.tagLabel}</div>
+      <div class="deal-ico">${d.ico}</div>
+      <div class="deal-merchant">${d.merchant}</div>
+      <div class="deal-desc">${d.desc}</div>
+      <div class="deal-save">${d.save}</div>
+      <div class="deal-exp">⏱ ${d.exp}</div>
+    </div>
+  `).join('');
+}
+
+function refreshDeals(){
+  const btn = document.querySelector('.deals-refresh');
+  if(btn){ btn.style.transform='rotate(360deg)'; setTimeout(()=>btn.style.transform='',400); }
+  renderDeals();
+  showToast('🏷️','Deals refreshed — personalised for your spending!');
+}
+
+function dealTap(idx){
+  const d = (window._currentDeals||[])[idx];
+  if(!d) return;
+  showToast('🏷️', `<strong>${d.merchant}:</strong> ${d.desc} · <span style="color:var(--lime)">${d.save}</span>`);
+  S.xp += 5; updateXP();
+}
+
+/* ═══════════════════════
+   INIT
+═══════════════════════ */
+updateClock(); setInterval(updateClock,15000);
+renderSuggs();
+renderDeals();
+setTimeout(()=>goView('login'),1800);
+</script>
+</body>
+</html>
